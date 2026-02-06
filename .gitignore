@@ -1,0 +1,25 @@
+# Environment files with secrets
+.env
+*.env.local
+
+# Database files
+*.db
+*.db-shm
+*.db-wal
+
+# Binary outputs
+/bin/
+/dist/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Certificates (private keys)
+gateway/certs/*.key
+gateway/certs/*.srl
