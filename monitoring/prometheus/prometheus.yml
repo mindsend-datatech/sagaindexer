@@ -1,0 +1,23 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: 'auth'
+    static_configs:
+      - targets: ['auth:8081']
+    metrics_path: /metrics
+
+  - job_name: 'tracker-http'
+    static_configs:
+      - targets: ['tracker-http:8083']
+    metrics_path: /metrics
+
+  - job_name: 'analytics-http'
+    static_configs:
+      - targets: ['analytics-http:8082']
+    metrics_path: /metrics
