@@ -1,0 +1,212 @@
+{
+  "$schema": "https://www.krakend.io/schema/krakend.json",
+  "version": 3,
+  "name": "SagaIndexer API Gateway",
+  "port": 8080,
+  "timeout": "30s",
+  "cache_ttl": "300s",
+  "output_encoding": "json",
+  "extra_config": {
+    "security/cors": {
+      "allow_origins": ["*"],
+      "allow_methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+      "allow_headers": ["Authorization", "Content-Type"],
+      "expose_headers": ["X-Request-Id"],
+      "max_age": "12h"
+    },
+    "router": {
+      "return_error_msg": true
+    },
+    "telemetry/logging": {
+      "level": "INFO",
+      "prefix": "[GATEWAY]",
+      "syslog": false,
+      "stdout": true
+    }
+  },
+  "endpoints": [
+    {
+      "endpoint": "/health",
+      "method": "GET",
+      "output_encoding": "json",
+      "backend": [
+        {
+          "url_pattern": "/__health",
+          "host": ["http://localhost:8080"],
+          "encoding": "json"
+        }
+      ],
+      "extra_config": {
+        "proxy": {
+          "static": {
+            "data": {
+              "status": "healthy",
+              "service": "gateway"
+            },
+            "strategy": "always"
+          }
+        }
+      }
+    },
+    {
+      "endpoint": "/api/v1/auth/register",
+      "method": "POST",
+      "output_encoding": "json",
+      "backend": [
+        {
+          "url_pattern": "/api/v1/register",
+          "host": ["http://auth:8081"],
+          "encoding": "json"
+        }
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "max_rate": 10,
+          "client_max_rate": 5,
+          "strategy": "ip"
+        }
+      }
+    },
+    {
+      "endpoint": "/api/v1/auth/login",
+      "method": "POST",
+      "output_encoding": "json",
+      "backend": [
+        {
+          "url_pattern": "/api/v1/login",
+          "host": ["http://auth:8081"],
+          "encoding": "json"
+        }
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "max_rate": 20,
+          "client_max_rate": 5,
+          "strategy": "ip"
+        }
+      }
+    },
+    {
+      "endpoint": "/api/v1/auth/refresh",
+      "method": "POST",
+      "output_encoding": "json",
+      "backend": [
+        {
+          "url_pattern": "/api/v1/refresh",
+          "host": ["http://auth:8081"],
+          "encoding": "json"
+        }
+      ]
+    },
+    {
+      "endpoint": "/api/v1/auth/logout",
+      "method": "POST",
+      "output_encoding": "json",
+      "input_headers": ["Authorization"],
+      "backend": [
+        {
+          "url_pattern": "/api/v1/logout",
+          "host": ["http://auth:8081"],
+          "encoding": "json"
+        }
+      ]
+    },
+    {
+      "endpoint": "/api/v1/pools/{pool}/twap",
+      "method": "GET",
+      "output_encoding": "json",
+      "input_query_strings": ["time_range"],
+      "input_headers": ["Authorization"],
+      "backend": [
+        {
+          "url_pattern": "/api/v1/pools/{pool}/twap",
+          "host": ["http://analytics-http:8082"],
+          "encoding": "json"
+        }
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "max_rate": 100,
+          "client_max_rate": 20,
+          "strategy": "ip"
+        }
+      }
+    },
+    {
+      "endpoint": "/api/v1/pools/{pool}/liquidity",
+      "method": "GET",
+      "output_encoding": "json",
+      "input_query_strings": ["range_ticks", "tick_spacing"],
+      "input_headers": ["Authorization"],
+      "backend": [
+        {
+          "url_pattern": "/api/v1/pools/{pool}/liquidity",
+          "host": ["http://analytics-http:8082"],
+          "encoding": "json"
+        }
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "max_rate": 100,
+          "client_max_rate": 20,
+          "strategy": "ip"
+        }
+      }
+    },
+    {
+      "endpoint": "/api/v1/pools/{pool}/stats",
+      "method": "GET",
+      "output_encoding": "json",
+      "input_query_strings": ["time_range"],
+      "input_headers": ["Authorization"],
+      "backend": [
+        {
+          "url_pattern": "/api/v1/pools/{pool}/stats",
+          "host": ["http://analytics-http:8082"],
+          "encoding": "json"
+        }
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "max_rate": 100,
+          "client_max_rate": 20,
+          "strategy": "ip"
+        }
+      }
+    },
+    {
+      "endpoint": "/api/v1/pools/{pool}/events",
+      "method": "GET",
+      "output_encoding": "json",
+      "input_query_strings": ["from_block", "to_block", "event_types"],
+      "input_headers": ["Authorization"],
+      "backend": [
+        {
+          "url_pattern": "/api/v1/pools/{pool}/events",
+          "host": ["http://tracker-http:8083"],
+          "encoding": "json"
+        }
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "max_rate": 50,
+          "client_max_rate": 10,
+          "strategy": "ip"
+        }
+      }
+    },
+    {
+      "endpoint": "/api/v1/checkpoints",
+      "method": "GET",
+      "output_encoding": "json",
+      "input_headers": ["Authorization"],
+      "backend": [
+        {
+          "url_pattern": "/api/v1/checkpoints",
+          "host": ["http://tracker-http:8083"],
+          "encoding": "json"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "keys": [
+    {
+      "kty": "oct",
+      "kid": "saga-jwt-key",
+      "k": "c2FnYWluZGV4ZXItand0LXNlY3JldC1rZXktY2hhbmdlLWluLXByb2R1Y3Rpb24h",
+      "alg": "HS256"
+    }
+  ]
+}
