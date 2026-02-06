@@ -1,0 +1,116 @@
+syntax = "proto3";
+
+package tracker.v1;
+
+option go_package = "sagaindexer/gen/proto/tracker/v1;trackerv1";
+
+// SwapEvent represents a Uniswap V3 swap transaction.
+message SwapEvent {
+  string pool_address = 1;
+  uint64 block_number = 2;
+  string tx_hash = 3;
+  uint32 log_index = 4;
+  string sender = 5;
+  string recipient = 6;
+  string amount0 = 7;      // int256 as string (can be negative)
+  string amount1 = 8;      // int256 as string (can be negative)
+  string sqrt_price_x96 = 9;
+  string liquidity = 10;
+  int32 tick = 11;
+  int64 timestamp = 12;
+}
+
+// MintEvent represents liquidity addition to a position.
+message MintEvent {
+  string pool_address = 1;
+  uint64 block_number = 2;
+  string tx_hash = 3;
+  uint32 log_index = 4;
+  string sender = 5;
+  string owner = 6;
+  int32 tick_lower = 7;
+  int32 tick_upper = 8;
+  string amount = 9;       // uint128 as string
+  string amount0 = 10;     // uint256 as string
+  string amount1 = 11;     // uint256 as string
+  int64 timestamp = 12;
+}
+
+// BurnEvent represents liquidity removal from a position.
+message BurnEvent {
+  string pool_address = 1;
+  uint64 block_number = 2;
+  string tx_hash = 3;
+  uint32 log_index = 4;
+  string owner = 5;
+  int32 tick_lower = 6;
+  int32 tick_upper = 7;
+  string amount = 8;       // uint128 as string
+  string amount0 = 9;      // uint256 as string
+  string amount1 = 10;     // uint256 as string
+  int64 timestamp = 11;
+}
+
+// EventType identifies the type of pool event.
+enum EventType {
+  EVENT_TYPE_UNSPECIFIED = 0;
+  EVENT_TYPE_SWAP = 1;
+  EVENT_TYPE_MINT = 2;
+  EVENT_TYPE_BURN = 3;
+}
+
+// PoolEvent is a wrapper for any pool event type.
+message PoolEvent {
+  EventType type = 1;
+  oneof event {
+    SwapEvent swap = 2;
+    MintEvent mint = 3;
+    BurnEvent burn = 4;
+  }
+}
+
+// GetEventsRequest requests events for a pool within a block range.
+message GetEventsRequest {
+  string pool_address = 1;
+  uint64 from_block = 2;
+  uint64 to_block = 3;
+  repeated EventType event_types = 4;  // Filter by event type (empty = all)
+}
+
+// GetEventsResponse contains the requested events.
+message GetEventsResponse {
+  repeated PoolEvent events = 1;
+}
+
+// StreamEventsRequest subscribes to real-time events.
+message StreamEventsRequest {
+  repeated string pool_addresses = 1;
+  repeated EventType event_types = 2;
+}
+
+// CheckpointInfo contains indexing progress information.
+message CheckpointInfo {
+  string pool_address = 1;
+  uint64 block_number = 2;
+  int64 updated_at = 3;
+}
+
+// GetCheckpointsRequest requests checkpoint status.
+message GetCheckpointsRequest {}
+
+// GetCheckpointsResponse contains all checkpoint information.
+message GetCheckpointsResponse {
+  repeated CheckpointInfo checkpoints = 1;
+}
+
+// TrackerService provides access to indexed blockchain events.
+service TrackerService {
+  // GetEvents retrieves historical events for a pool.
+  rpc GetEvents(GetEventsRequest) returns (GetEventsResponse);
+
+  // StreamEvents subscribes to real-time events.
+  rpc StreamEvents(StreamEventsRequest) returns (stream PoolEvent);
+
+  // GetCheckpoints returns the current indexing progress.
+  rpc GetCheckpoints(GetCheckpointsRequest) returns (GetCheckpointsResponse);
+}

@@ -1,0 +1,92 @@
+syntax = "proto3";
+
+package analytics.v1;
+
+option go_package = "sagaindexer/gen/proto/analytics/v1;analyticsv1";
+
+// TimeRange specifies a time window for calculations.
+enum TimeRange {
+  TIME_RANGE_UNSPECIFIED = 0;
+  TIME_RANGE_1H = 1;      // 1 hour
+  TIME_RANGE_24H = 2;     // 24 hours
+  TIME_RANGE_7D = 3;      // 7 days
+  TIME_RANGE_30D = 4;     // 30 days
+}
+
+// TWAPRequest requests Time-Weighted Average Price calculation.
+message TWAPRequest {
+  string pool_address = 1;
+  TimeRange time_range = 2;
+  uint64 end_block = 3;    // Optional: specific end block (0 = latest)
+}
+
+// TWAPResponse contains the calculated TWAP.
+message TWAPResponse {
+  string pool_address = 1;
+  string twap = 2;              // Price as decimal string
+  string twap_inverse = 3;      // Inverse price (token1/token0)
+  uint64 start_block = 4;
+  uint64 end_block = 5;
+  int64 start_timestamp = 6;
+  int64 end_timestamp = 7;
+  uint32 data_points = 8;       // Number of swaps used in calculation
+}
+
+// TickLiquidity represents liquidity at a specific tick range.
+message TickLiquidity {
+  int32 tick_lower = 1;
+  int32 tick_upper = 2;
+  string liquidity = 3;         // uint128 as string
+  string price_lower = 4;       // Price at tick_lower
+  string price_upper = 5;       // Price at tick_upper
+}
+
+// LiquidityDistributionRequest requests liquidity distribution data.
+message LiquidityDistributionRequest {
+  string pool_address = 1;
+  int32 tick_spacing = 2;       // Granularity (0 = pool default)
+  int32 range_ticks = 3;        // Number of ticks around current (0 = all)
+}
+
+// LiquidityDistributionResponse contains liquidity distribution.
+message LiquidityDistributionResponse {
+  string pool_address = 1;
+  int32 current_tick = 2;
+  string current_price = 3;
+  string total_liquidity = 4;
+  repeated TickLiquidity ticks = 5;
+  uint64 block_number = 6;
+}
+
+// PoolStatsRequest requests pool statistics.
+message PoolStatsRequest {
+  string pool_address = 1;
+  TimeRange time_range = 2;
+}
+
+// PoolStatsResponse contains pool statistics.
+message PoolStatsResponse {
+  string pool_address = 1;
+  uint64 swap_count = 2;
+  uint64 mint_count = 3;
+  uint64 burn_count = 4;
+  string volume0 = 5;           // Total volume in token0
+  string volume1 = 6;           // Total volume in token1
+  string fees0 = 7;             // Estimated fees in token0
+  string fees1 = 8;             // Estimated fees in token1
+  TimeRange time_range = 9;
+  uint64 from_block = 10;
+  uint64 to_block = 11;
+}
+
+// AnalyticsService provides pool analytics and calculations.
+service AnalyticsService {
+  // GetTWAP calculates Time-Weighted Average Price.
+  rpc GetTWAP(TWAPRequest) returns (TWAPResponse);
+
+  // GetLiquidityDistribution returns liquidity across tick ranges.
+  rpc GetLiquidityDistribution(LiquidityDistributionRequest) returns (LiquidityDistributionResponse);
+
+  // GetPoolStats returns pool activity statistics.
+  rpc GetPoolStats(PoolStatsRequest) returns (PoolStatsResponse);
+}
