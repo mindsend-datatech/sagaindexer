@@ -3,6 +3,16 @@ global:
   evaluation_interval: 15s
 
 scrape_configs:
+  - job_name: 'saga'
+    static_configs:
+      - targets: ['saga:8086']
+    metrics_path: /metrics
+
+  - job_name: 'gateway'
+    static_configs:
+      - targets: ['gateway:9091']
+    metrics_path: /metrics  # Corrected metrics path
+
   - job_name: 'prometheus'
     static_configs:
       - targets: ['localhost:9090']
@@ -12,12 +22,23 @@ scrape_configs:
       - targets: ['auth:8081']
     metrics_path: /metrics
 
+  - job_name: 'tracker'
+    static_configs:
+      - targets: ['tracker:8085']
+    metrics_path: /metrics
+
   - job_name: 'tracker-http'
     static_configs:
       - targets: ['tracker-http:8083']
+    metrics_path: /metrics
+
+  - job_name: 'analytics'
+    static_configs:
+      - targets: ['analytics:8084']
     metrics_path: /metrics
 
   - job_name: 'analytics-http'
     static_configs:
       - targets: ['analytics-http:8082']
     metrics_path: /metrics
+

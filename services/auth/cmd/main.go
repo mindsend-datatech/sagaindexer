@@ -88,6 +88,7 @@ func setupAppWithDeps(authHandler *handler.AuthHandler) *fiber.App {
 	})
 
 	app.Use(recover.New())
+	app.Use(metrics.FiberMiddleware("auth")) // Add metrics middleware
 
 	app.Get("/health", healthHandler)
 	app.Get("/metrics", adaptor.HTTPHandler(metrics.Handler()))

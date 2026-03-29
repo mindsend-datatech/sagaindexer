@@ -3,6 +3,7 @@ package main
 import (
 	"log"
 	"net"
+	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
@@ -11,6 +12,7 @@ import (
 	trackerv1 "sagaindexer/gen/proto/tracker/v1"
 	"sagaindexer/services/analytics/internal/config"
 	analyticsgrpc "sagaindexer/services/analytics/internal/grpc"
+	"sagaindexer/shared/metrics"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
@@ -34,6 +36,14 @@ func main() {
 		log.Fatalf("Failed to listen: %v", err)
 	}
 
+	// Metrics endpoint (background)
+	go func() {
+		mux := http.NewServeMux()
+		mux.Handle("/metrics", metrics.Handler())
+		log.Println("Analytics metrics server starting on port 8084")
+		http.ListenAndServe(":8084", mux)
+	}()
+
 	// Graceful shutdown
 	go func() {
 		sigCh := make(chan os.Signal, 1)
@@ -55,6 +65,7 @@ func setupServer(cfg *config.Config) (*grpc.Server, func(), error) {
 	trackerConn, err := grpc.NewClient(
 		cfg.TrackerGRPCURL,
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithDefaultCallOptions(grpc.MaxCallRecvMsgSize(100*1024*1024)), // 100 MB
 	)
 	if err != nil {
 		return nil, nil, err
@@ -62,8 +73,10 @@ func setupServer(cfg *config.Config) (*grpc.Server, func(), error) {
 
 	trackerClient := trackerv1.NewTrackerServiceClient(trackerConn)
 
-	// Create gRPC server
-	grpcServer := grpc.NewServer()
+	// Create gRPC server with metrics interceptor
+	grpcServer := grpc.NewServer(
+		grpc.UnaryInterceptor(metrics.UnaryServerInterceptor("analytics")),
+	)
 	analyticsServer := analyticsgrpc.NewServer(trackerClient)
 	analyticsv1.RegisterAnalyticsServiceServer(grpcServer, analyticsServer)
 

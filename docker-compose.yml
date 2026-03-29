@@ -6,12 +6,15 @@ services:
       dockerfile: Dockerfile
     ports:
       - "8080:8080"
+      - "9091:9091"
     depends_on:
       - auth
       - analytics-http
       - tracker-http
     environment:
       - FC_ENABLE=1
+    networks:
+      - sagaindexer-net
     restart: unless-stopped
 
   # Auth Service - JWT authentication
@@ -25,6 +28,8 @@ services:
       - DATABASE_URL=postgres://sagaindexer:sagaindexer@postgres:5432/sagaindexer?sslmode=disable
     expose:
       - "8081"
+    networks:
+      - sagaindexer-net
     depends_on:
       postgres:
         condition: service_healthy
@@ -41,6 +46,8 @@ services:
       - postgres-data:/var/lib/postgresql/data
     expose:
       - "5432"
+    networks:
+      - sagaindexer-net
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U sagaindexer"]
       interval: 5s
@@ -54,13 +61,16 @@ services:
       context: .
       dockerfile: services/tracker/Dockerfile
     environment:
-      - RPC_URL=${RPC_URL}
+      - RPC_URL=https://mainnet.infura.io/v3/48fe64e1ec794152a8a839413af32887 # Updated Infura RPC URL
       - POOL_ADDRESSES=${POOL_ADDRESSES}
       - DB_PATH=/app/data/tracker.db
       - START_BLOCK=${START_BLOCK:-0}
       - GRPC_PORT=50051
     expose:
       - "50051"
+      - "8085"
+    networks:
+      - sagaindexer-net
     volumes:
       - tracker-data:/app/data
     restart: unless-stopped
@@ -75,6 +85,8 @@ services:
       - HTTP_PORT=8083
     expose:
       - "8083"
+    networks:
+      - sagaindexer-net
     depends_on:
       - tracker
     restart: unless-stopped
@@ -90,6 +102,9 @@ services:
       - REDIS_URL=redis:6379
     expose:
       - "50052"
+      - "8084"
+    networks:
+      - sagaindexer-net
     depends_on:
       - tracker
       - redis
@@ -105,6 +120,8 @@ services:
       - HTTP_PORT=8082
     expose:
       - "8082"
+    networks:
+      - sagaindexer-net
     depends_on:
       - tracker
     restart: unless-stopped
@@ -114,6 +131,8 @@ services:
     image: redis:7-alpine
     expose:
       - "6379"
+    networks:
+      - sagaindexer-net
     volumes:
       - redis-data:/data
     restart: unless-stopped
@@ -130,6 +149,8 @@ services:
       - '--config.file=/etc/prometheus/prometheus.yml'
       - '--storage.tsdb.path=/prometheus'
       - '--web.enable-lifecycle'
+    networks:
+      - sagaindexer-net
     restart: unless-stopped
 
   # Grafana - metrics visualization
@@ -145,9 +166,29 @@ services:
       - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
       - grafana-data:/var/lib/grafana
+    networks:
+      - sagaindexer-net
     depends_on:
       - prometheus
     restart: unless-stopped
+
+  # Saga Service - orchestrates distributed transactions
+  saga:
+    build:
+      context: .
+      dockerfile: services/saga/Dockerfile
+    ports:
+      - "8086:8086" # Expose metrics port
+    networks:
+      - sagaindexer-net
+    restart: unless-stopped
+
+  # Temporary Debugging Container
+  curl_debugger:
+    image: curlimages/curl
+    command: sleep infinity
+    networks:
+      - sagaindexer-net
 
 volumes:
   tracker-data:
@@ -155,3 +196,7 @@ volumes:
   postgres-data:
   prometheus-data:
   grafana-data:
+
+networks:
+  sagaindexer-net:
+    driver: bridge

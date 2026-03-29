@@ -32,6 +32,7 @@ func main() {
 	trackerConn, err := grpc.NewClient(
 		trackerURL,
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithDefaultCallOptions(grpc.MaxCallRecvMsgSize(100*1024*1024)), // 100 MB
 	)
 	if err != nil {
 		log.Fatalf("Failed to connect to tracker: %v", err)
@@ -45,6 +46,7 @@ func main() {
 		DisableStartupMessage: true,
 	})
 	app.Use(recover.New())
+	app.Use(metrics.FiberMiddleware("tracker-http")) // Add metrics middleware
 
 	app.Get("/health", func(c *fiber.Ctx) error {
 		return c.JSON(fiber.Map{"status": "healthy"})

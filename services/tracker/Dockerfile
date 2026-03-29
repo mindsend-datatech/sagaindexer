@@ -12,6 +12,9 @@ RUN go mod download
 # Copy source code
 COPY . .
 
+# Explicitly get missing go-ethereum packages
+RUN go get github.com/ethereum/go-ethereum/core/types github.com/ethereum/go-ethereum/ethclient github.com/ethereum/go-ethereum/rpc
+
 # Build the binary
 RUN CGO_ENABLED=0 GOOS=linux go build -o /tracker ./services/tracker/cmd
 

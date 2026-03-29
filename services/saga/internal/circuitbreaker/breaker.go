@@ -4,6 +4,8 @@ import (
 	"errors"
 	"sync"
 	"time"
+
+	"sagaindexer/shared/metrics" // Add this import
 )
 
 // State represents the circuit breaker state.
@@ -73,11 +75,13 @@ func New(name string, config Config) *CircuitBreaker {
 		config.HalfOpenMaxRequest = 1
 	}
 
-	return &CircuitBreaker{
+	cb := &CircuitBreaker{
 		name:   name,
 		config: config,
 		state:  StateClosed,
 	}
+	metrics.SetCircuitBreakerState(cb.name, int(cb.state)) // Record initial state
+	return cb
 }
 
 // State returns the current circuit state.
@@ -93,7 +97,8 @@ func (cb *CircuitBreaker) State() State {
 func (cb *CircuitBreaker) currentState() State {
 	if cb.state == StateOpen {
 		if time.Since(cb.lastFailure) >= cb.config.ResetTimeout {
-			return StateHalfOpen
+			cb.state = StateHalfOpen // Transition to HalfOpen
+			metrics.SetCircuitBreakerState(cb.name, int(cb.state))
 		}
 	}
 	return cb.state
@@ -133,6 +138,7 @@ func (cb *CircuitBreaker) RecordSuccess() {
 	state := cb.currentState()
 	if state == StateHalfOpen {
 		cb.state = StateClosed
+		metrics.SetCircuitBreakerState(cb.name, int(cb.state)) // Transition to Closed
 		cb.halfOpenCount = 0
 	}
 }
@@ -150,12 +156,14 @@ func (cb *CircuitBreaker) RecordFailure() {
 
 	if state == StateHalfOpen {
 		cb.state = StateOpen
+		metrics.SetCircuitBreakerState(cb.name, int(cb.state)) // Transition to Open
 		cb.halfOpenCount = 0
 		return
 	}
 
 	if cb.failureCount >= cb.config.FailureThreshold {
 		cb.state = StateOpen
+		metrics.SetCircuitBreakerState(cb.name, int(cb.state)) // Transition to Open
 	}
 }
 

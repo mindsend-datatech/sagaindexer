@@ -12,7 +12,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "PBFA97CFB590B2093"
       },
       "fieldConfig": {
         "defaults": {
@@ -45,8 +45,8 @@
       "pluginVersion": "10.0.0",
       "targets": [
         {
-          "expr": "rate(http_requests_total[5m])",
-          "legendFormat": "{{service}} - {{method}} {{path}}",
+          "expr": "sum by(service) (rate(http_requests_total[5m]))",
+          "legendFormat": "{{service}} HTTP Request Rate",
           "refId": "A"
         }
       ],
@@ -56,7 +56,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "PBFA97CFB590B2093"
       },
       "fieldConfig": {
         "defaults": {
@@ -87,10 +87,11 @@
         },
         "textMode": "auto"
       },
+      "pluginVersion": "10.0.0",
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m]))",
-          "legendFormat": "p95 {{service}}",
+          "expr": "histogram_quantile(0.95, sum by(le, service) (rate(http_request_duration_seconds_bucket[5m])))",
+          "legendFormat": "p95 {{service}} HTTP Latency",
           "refId": "A"
         }
       ],
@@ -100,7 +101,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "PBFA97CFB590B2093"
       },
       "fieldConfig": {
         "defaults": {
@@ -129,9 +130,10 @@
         },
         "textMode": "auto"
       },
+      "pluginVersion": "10.0.0",
       "targets": [
         {
-          "expr": "tracker_events_processed_total",
+          "expr": "sum by(event_type) (rate(tracker_events_processed_total[5m]))",
           "legendFormat": "{{event_type}}",
           "refId": "A"
         }
@@ -142,7 +144,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "PBFA97CFB590B2093"
       },
       "fieldConfig": {
         "defaults": {
@@ -171,10 +173,11 @@
         },
         "textMode": "auto"
       },
+      "pluginVersion": "10.0.0",
       "targets": [
         {
-          "expr": "tracker_blocks_indexed",
-          "legendFormat": "{{pool}}",
+          "expr": "max by(pool) (tracker_blocks_indexed)",
+          "legendFormat": "Latest Block ({{pool}})",
           "refId": "A"
         }
       ],
@@ -184,7 +187,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "PBFA97CFB590B2093"
       },
       "fieldConfig": {
         "defaults": {
@@ -218,9 +221,10 @@
         },
         "textMode": "auto"
       },
+      "pluginVersion": "10.0.0",
       "targets": [
         {
-          "expr": "circuit_breaker_state",
+          "expr": "max by(name) (circuit_breaker_state)",
           "legendFormat": "{{name}}",
           "refId": "A"
         }
@@ -231,7 +235,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "PBFA97CFB590B2093"
       },
       "fieldConfig": {
         "defaults": {
@@ -269,14 +273,48 @@
         "legend": {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true},
         "tooltip": {"mode": "single", "sort": "none"}
       },
+      "pluginVersion": "10.0.0",
       "targets": [
         {
-          "expr": "rate(saga_executions_total[5m])",
+          "expr": "sum by(saga_name, status) (rate(saga_executions_total[5m]))",
           "legendFormat": "{{saga_name}} - {{status}}",
           "refId": "A"
         }
       ],
       "title": "Saga Executions Rate",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{"color": "green", "value": null}, {"color": "red", "value": 0.5}]
+          },
+          "unit": "s"
+        }
+      },
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 24},
+      "id": 7,
+      "options": {
+        "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "single", "sort": "none"}
+      },
+      "pluginVersion": "10.0.0",
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by(le, service, method) (rate(grpc_request_duration_seconds_bucket[5m])))",
+          "legendFormat": "gRPC p95 {{service}} - {{method}}",
+          "refId": "A"
+        }
+      ],
+      "title": "gRPC Latency (p95)",
       "type": "timeseries"
     }
   ],

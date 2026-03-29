@@ -4,6 +4,7 @@ import (
 	"context"
 	"log"
 	"net"
+	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
@@ -14,6 +15,7 @@ import (
 	trackergrpc "sagaindexer/services/tracker/internal/grpc"
 	"sagaindexer/services/tracker/internal/repository"
 	"sagaindexer/services/tracker/internal/subscriber"
+	"sagaindexer/shared/metrics"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/reflection"
@@ -69,7 +71,17 @@ func runWithConfig(ctx context.Context, cfg *config.Config) error {
 }
 
 // runWithDeps runs the tracker with injected dependencies for testing.
-func runWithDeps(ctx context.Context, cfg *config.Config, db *repository.DB, client *subscriber.EthClient) error {
+func runWithDeps(ctx context.Context, cfg *config.Config, db *repository.DB, client subscriber.EthClient) error {
+	// Start metrics server early so it's available during backfill
+	go func() {
+		mux := http.NewServeMux()
+		mux.Handle("/metrics", metrics.Handler())
+		log.Println("Tracker metrics server starting on port 8085")
+		if err := http.ListenAndServe(":8085", mux); err != nil {
+			log.Printf("Error starting metrics server: %v", err)
+		}
+	}()
+
 	eventRepo := repository.NewEventRepository(db)
 	checkpointRepo := repository.NewCheckpointRepository(db)
 
@@ -111,7 +123,11 @@ func startGRPCServer(ctx context.Context, cfg *config.Config, eventRepo *reposit
 		return err
 	}
 
-	grpcServer := grpc.NewServer()
+	grpcServer := grpc.NewServer(
+		grpc.UnaryInterceptor(metrics.UnaryServerInterceptor("tracker")),
+		grpc.MaxRecvMsgSize(100*1024*1024), // 100 MB
+		grpc.MaxSendMsgSize(100*1024*1024), // 100 MB
+	)
 	trackerServer := trackergrpc.NewServer(eventRepo, checkpointRepo)
 	trackerv1.RegisterTrackerServiceServer(grpcServer, trackerServer)
 	reflection.Register(grpcServer)

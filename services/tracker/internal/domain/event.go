@@ -13,6 +13,7 @@ type SwapEvent struct {
 	BlockNumber uint64
 	TxHash      common.Hash
 	LogIndex    uint
+	Timestamp   int64 // Add this field
 
 	Sender       common.Address
 	Recipient    common.Address
@@ -30,6 +31,7 @@ type MintEvent struct {
 	BlockNumber uint64
 	TxHash      common.Hash
 	LogIndex    uint
+	Timestamp   int64 // Add this field
 
 	Sender    common.Address
 	Owner     common.Address
@@ -47,6 +49,7 @@ type BurnEvent struct {
 	BlockNumber uint64
 	TxHash      common.Hash
 	LogIndex    uint
+	Timestamp   int64 // Add this field
 
 	Owner     common.Address
 	TickLower int32

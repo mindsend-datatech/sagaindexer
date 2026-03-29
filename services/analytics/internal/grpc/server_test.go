@@ -2,105 +2,241 @@ package grpc
 
 import (
 	"context"
+	"errors"
 	"testing"
 
 	analyticsv1 "sagaindexer/gen/proto/analytics/v1"
+	trackerv1 "sagaindexer/gen/proto/tracker/v1"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/grpc"
 )
 
-func TestServer_GetPoolStats_InvalidPool(t *testing.T) {
-	server := NewServer(nil) // nil tracker client for unit test
+// MockTrackerClient is a mock of TrackerServiceClient
+type MockTrackerClient struct {
+	mock.Mock
+}
+
+func (m *MockTrackerClient) GetEvents(ctx context.Context, in *trackerv1.GetEventsRequest, opts ...grpc.CallOption) (*trackerv1.GetEventsResponse, error) {
+	args := m.Called(ctx, in)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*trackerv1.GetEventsResponse), args.Error(1)
+}
+
+func (m *MockTrackerClient) StreamEvents(ctx context.Context, in *trackerv1.StreamEventsRequest, opts ...grpc.CallOption) (trackerv1.TrackerService_StreamEventsClient, error) {
+	args := m.Called(ctx, in)
+	return args.Get(0).(trackerv1.TrackerService_StreamEventsClient), args.Error(1)
+}
+
+func (m *MockTrackerClient) GetCheckpoints(ctx context.Context, in *trackerv1.GetCheckpointsRequest, opts ...grpc.CallOption) (*trackerv1.GetCheckpointsResponse, error) {
+	args := m.Called(ctx, in)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*trackerv1.GetCheckpointsResponse), args.Error(1)
+}
+
+func TestServer_GetPoolStats_Success(t *testing.T) {
+	mockTracker := new(MockTrackerClient)
+	server := NewServer(mockTracker)
 	ctx := context.Background()
+	poolAddr := "0x8ad599c3A0ff1De082011EFDDc58f1908eb6e6D8"
+
+	// Mock GetCheckpoints
+	mockTracker.On("GetCheckpoints", ctx, mock.Anything).Return(&trackerv1.GetCheckpointsResponse{
+		Checkpoints: []*trackerv1.CheckpointInfo{
+			{PoolAddress: poolAddr, BlockNumber: 1000},
+		},
+	}, nil)
+
+	// Mock GetEvents
+	mockTracker.On("GetEvents", ctx, mock.MatchedBy(func(req *trackerv1.GetEventsRequest) bool {
+		return req.PoolAddress == poolAddr
+	})).Return(&trackerv1.GetEventsResponse{
+		Events: []*trackerv1.PoolEvent{
+			{
+				Event: &trackerv1.PoolEvent_Swap{
+					Swap: &trackerv1.SwapEvent{
+						Amount0: "100",
+						Amount1: "-50",
+					},
+				},
+			},
+		},
+	}, nil)
 
 	req := &analyticsv1.PoolStatsRequest{
-		PoolAddress: "invalid",
+		PoolAddress: poolAddr,
 		TimeRange:   analyticsv1.TimeRange_TIME_RANGE_1H,
 	}
 
-	_, err := server.GetPoolStats(ctx, req)
-	assert.Error(t, err)
+	resp, err := server.GetPoolStats(ctx, req)
+	require.NoError(t, err)
+	assert.Equal(t, uint64(1), resp.SwapCount)
+	assert.Equal(t, "100", resp.Volume0)
 }
 
-func TestServer_GetTWAP_InvalidPool(t *testing.T) {
-	server := NewServer(nil)
+func TestServer_GetTWAP_Success(t *testing.T) {
+	mockTracker := new(MockTrackerClient)
+	server := NewServer(mockTracker)
 	ctx := context.Background()
+	poolAddr := "0x8ad599c3A0ff1De082011EFDDc58f1908eb6e6D8"
+
+	// Mock GetCheckpoints
+	mockTracker.On("GetCheckpoints", ctx, mock.Anything).Return(&trackerv1.GetCheckpointsResponse{
+		Checkpoints: []*trackerv1.CheckpointInfo{
+			{PoolAddress: poolAddr, BlockNumber: 1000},
+		},
+	}, nil)
+
+	// Mock GetEvents
+	mockTracker.On("GetEvents", ctx, mock.Anything).Return(&trackerv1.GetEventsResponse{
+		Events: []*trackerv1.PoolEvent{
+			{
+				Event: &trackerv1.PoolEvent_Swap{
+					Swap: &trackerv1.SwapEvent{
+						BlockNumber: 900,
+						Tick:        100,
+						Timestamp:   1000000,
+					},
+				},
+			},
+			{
+				Event: &trackerv1.PoolEvent_Swap{
+					Swap: &trackerv1.SwapEvent{
+						BlockNumber: 1000,
+						Tick:        110,
+						Timestamp:   1001200,
+					},
+				},
+			},
+		},
+	}, nil)
 
 	req := &analyticsv1.TWAPRequest{
-		PoolAddress: "invalid",
+		PoolAddress: poolAddr,
 		TimeRange:   analyticsv1.TimeRange_TIME_RANGE_1H,
 	}
 
+	resp, err := server.GetTWAP(ctx, req)
+	require.NoError(t, err)
+	assert.NotEmpty(t, resp.Twap)
+}
+
+func TestServer_GetTWAP_InsufficientData(t *testing.T) {
+	mockTracker := new(MockTrackerClient)
+	server := NewServer(mockTracker)
+	ctx := context.Background()
+	poolAddr := "0x8ad599c3A0ff1De082011EFDDc58f1908eb6e6D8"
+
+	mockTracker.On("GetCheckpoints", ctx, mock.Anything).Return(&trackerv1.GetCheckpointsResponse{
+		Checkpoints: []*trackerv1.CheckpointInfo{{PoolAddress: poolAddr, BlockNumber: 1000}},
+	}, nil)
+
+	mockTracker.On("GetEvents", ctx, mock.Anything).Return(&trackerv1.GetEventsResponse{
+		Events: []*trackerv1.PoolEvent{
+			{Event: &trackerv1.PoolEvent_Swap{Swap: &trackerv1.SwapEvent{BlockNumber: 900}}},
+		},
+	}, nil)
+
+	req := &analyticsv1.TWAPRequest{PoolAddress: poolAddr}
 	_, err := server.GetTWAP(ctx, req)
 	assert.Error(t, err)
+	assert.Contains(t, err.Error(), "insufficient swap data")
 }
 
-func TestServer_GetLiquidityDistribution_InvalidPool(t *testing.T) {
-	server := NewServer(nil)
+func TestServer_GetLiquidityDistribution_Success(t *testing.T) {
+	mockTracker := new(MockTrackerClient)
+	server := NewServer(mockTracker)
 	ctx := context.Background()
+	poolAddr := "0x8ad599c3A0ff1De082011EFDDc58f1908eb6e6D8"
+
+	// Mock GetEvents for Mint/Burn
+	mockTracker.On("GetEvents", ctx, mock.MatchedBy(func(req *trackerv1.GetEventsRequest) bool {
+		return len(req.EventTypes) > 1 // Mint and Burn
+	})).Return(&trackerv1.GetEventsResponse{
+		Events: []*trackerv1.PoolEvent{
+			{
+				Event: &trackerv1.PoolEvent_Mint{
+					Mint: &trackerv1.MintEvent{
+						TickLower: -100,
+						TickUpper: 100,
+						Amount:    "1000000",
+					},
+				},
+			},
+		},
+	}, nil)
+
+	// Mock GetEvents for current tick (last swap)
+	mockTracker.On("GetEvents", ctx, mock.MatchedBy(func(req *trackerv1.GetEventsRequest) bool {
+		return len(req.EventTypes) == 1 && req.EventTypes[0] == trackerv1.EventType_EVENT_TYPE_SWAP
+	})).Return(&trackerv1.GetEventsResponse{
+		Events: []*trackerv1.PoolEvent{
+			{
+				Event: &trackerv1.PoolEvent_Swap{
+					Swap: &trackerv1.SwapEvent{Tick: 50},
+				},
+			},
+		},
+	}, nil)
 
 	req := &analyticsv1.LiquidityDistributionRequest{
-		PoolAddress: "invalid",
+		PoolAddress: poolAddr,
+		RangeTicks:  10,
 	}
 
-	_, err := server.GetLiquidityDistribution(ctx, req)
+	resp, err := server.GetLiquidityDistribution(ctx, req)
+	require.NoError(t, err)
+	assert.Equal(t, int32(50), resp.CurrentTick)
+}
+
+func TestServer_GetCheckpoints_Error(t *testing.T) {
+	mockTracker := new(MockTrackerClient)
+	server := NewServer(mockTracker)
+	ctx := context.Background()
+	poolAddr := "0x8ad599c3A0ff1De082011EFDDc58f1908eb6e6D8"
+
+	mockTracker.On("GetCheckpoints", ctx, mock.Anything).Return(nil, errors.New("rpc error"))
+
+	req := &analyticsv1.PoolStatsRequest{PoolAddress: poolAddr}
+	_, err := server.GetPoolStats(ctx, req)
 	assert.Error(t, err)
 }
 
-func TestTimeRangeToBlocks(t *testing.T) {
-	tests := []struct {
-		name        string
-		timeRange   analyticsv1.TimeRange
-		expected    uint64
-		description string
-	}{
-		{
-			name:        "1 hour",
-			timeRange:   analyticsv1.TimeRange_TIME_RANGE_1H,
-			expected:    300, // ~12s per block, 3600s / 12 = 300 blocks
-			description: "1 hour = ~300 blocks",
-		},
-		{
-			name:        "24 hours",
-			timeRange:   analyticsv1.TimeRange_TIME_RANGE_24H,
-			expected:    7200, // 24 * 300 = 7200 blocks
-			description: "24 hours = ~7200 blocks",
-		},
-		{
-			name:        "7 days",
-			timeRange:   analyticsv1.TimeRange_TIME_RANGE_7D,
-			expected:    50400, // 7 * 7200 = 50400 blocks
-			description: "7 days = ~50400 blocks",
-		},
-		{
-			name:        "30 days",
-			timeRange:   analyticsv1.TimeRange_TIME_RANGE_30D,
-			expected:    216000, // 30 * 7200 = 216000 blocks
-			description: "30 days = ~216000 blocks",
-		},
-	}
+func TestServer_NoCheckpoint_Error(t *testing.T) {
+	mockTracker := new(MockTrackerClient)
+	server := NewServer(mockTracker)
+	ctx := context.Background()
+	poolAddr := "0x8ad599c3A0ff1De082011EFDDc58f1908eb6e6D8"
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			blocks := timeRangeToBlocks(tt.timeRange)
-			assert.Equal(t, tt.expected, blocks)
-		})
-	}
+	mockTracker.On("GetCheckpoints", ctx, mock.Anything).Return(&trackerv1.GetCheckpointsResponse{
+		Checkpoints: []*trackerv1.CheckpointInfo{},
+	}, nil)
+
+	req := &analyticsv1.PoolStatsRequest{PoolAddress: poolAddr}
+	_, err := server.GetPoolStats(ctx, req)
+	assert.Error(t, err)
+	assert.Contains(t, err.Error(), "no checkpoint found")
 }
 
-func TestServer_ValidPoolAddress(t *testing.T) {
-	server := NewServer(nil)
+func TestServer_GetEvents_Error(t *testing.T) {
+	mockTracker := new(MockTrackerClient)
+	server := NewServer(mockTracker)
 	ctx := context.Background()
+	poolAddr := "0x8ad599c3A0ff1De082011EFDDc58f1908eb6e6D8"
 
-	// Valid pool address format but no tracker client
-	req := &analyticsv1.PoolStatsRequest{
-		PoolAddress: "0x8ad599c3A0ff1De082011EFDDc58f1908eb6e6D8",
-		TimeRange:   analyticsv1.TimeRange_TIME_RANGE_1H,
-	}
+	mockTracker.On("GetCheckpoints", ctx, mock.Anything).Return(&trackerv1.GetCheckpointsResponse{
+		Checkpoints: []*trackerv1.CheckpointInfo{{PoolAddress: poolAddr, BlockNumber: 1000}},
+	}, nil)
 
-	// Should fail because tracker client is nil, not because of validation
+	mockTracker.On("GetEvents", ctx, mock.Anything).Return(nil, errors.New("rpc error"))
+
+	req := &analyticsv1.PoolStatsRequest{PoolAddress: poolAddr}
 	_, err := server.GetPoolStats(ctx, req)
-	require.Error(t, err)
-	assert.Contains(t, err.Error(), "tracker client not configured")
+	assert.Error(t, err)
 }

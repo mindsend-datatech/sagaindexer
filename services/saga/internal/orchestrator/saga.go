@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"sync"
 	"time"
+
+	"sagaindexer/shared/metrics" // Add this import
 )
 
 // State represents the saga execution state.
@@ -114,6 +116,7 @@ func (s *Saga) State() State {
 func (s *Saga) Execute(ctx context.Context) error {
 	s.mu.Lock()
 	s.state = StateRunning
+	metrics.RecordSagaExecution(s.name, s.state.String()) // Record saga started
 	s.mu.Unlock()
 
 	// Apply timeout
@@ -126,6 +129,7 @@ func (s *Saga) Execute(ctx context.Context) error {
 		select {
 		case <-ctx.Done():
 			s.compensate(ctx, completedSteps)
+			metrics.RecordSagaExecution(s.name, StateFailed.String()) // Record saga failed due to context
 			return ctx.Err()
 		default:
 		}
@@ -133,6 +137,7 @@ func (s *Saga) Execute(ctx context.Context) error {
 		err := s.executeStep(ctx, step)
 		if err != nil {
 			s.compensate(ctx, completedSteps)
+			metrics.RecordSagaExecution(s.name, StateFailed.String()) // Record saga failed
 			return fmt.Errorf("step %s failed: %w", step.Name, err)
 		}
 
@@ -141,6 +146,7 @@ func (s *Saga) Execute(ctx context.Context) error {
 
 	s.mu.Lock()
 	s.state = StateCompleted
+	metrics.RecordSagaExecution(s.name, s.state.String()) // Record saga completed
 	s.mu.Unlock()
 
 	return nil
@@ -179,6 +185,7 @@ func (s *Saga) executeStep(ctx context.Context, step Step) error {
 func (s *Saga) compensate(ctx context.Context, completedSteps []int) {
 	s.mu.Lock()
 	s.state = StateCompensating
+	metrics.RecordSagaExecution(s.name, s.state.String()) // Record saga compensating
 	s.mu.Unlock()
 
 	// Compensate in reverse order
@@ -203,6 +210,7 @@ func (s *Saga) compensate(ctx context.Context, completedSteps []int) {
 
 	s.mu.Lock()
 	s.state = StateCompensated
+	metrics.RecordSagaExecution(s.name, s.state.String()) // Record saga compensated
 	s.mu.Unlock()
 }
 

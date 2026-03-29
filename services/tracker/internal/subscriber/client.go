@@ -11,37 +11,45 @@ import (
 	"github.com/ethereum/go-ethereum/ethclient"
 )
 
-// EthClient wraps an Ethereum client for log fetching and subscriptions.
-type EthClient struct {
+// EthClient defines the interface for an Ethereum client.
+type EthClient interface {
+	Close()
+	BlockNumber(ctx context.Context) (uint64, error)
+	FilterLogs(ctx context.Context, query ethereum.FilterQuery) ([]types.Log, error)
+	SubscribeFilterLogs(ctx context.Context, query ethereum.FilterQuery, ch chan<- types.Log) (ethereum.Subscription, error)
+}
+
+// ethClient wraps an ethclient.Client.
+type ethClient struct {
 	client *ethclient.Client
 }
 
 // NewEthClient creates a new Ethereum client from an RPC URL.
-func NewEthClient(rpcURL string) (*EthClient, error) {
+func NewEthClient(rpcURL string) (EthClient, error) {
 	client, err := ethclient.Dial(rpcURL)
 	if err != nil {
 		return nil, fmt.Errorf("dial ethereum client: %w", err)
 	}
-	return &EthClient{client: client}, nil
+	return &ethClient{client: client}, nil
 }
 
 // Close closes the underlying connection.
-func (c *EthClient) Close() {
+func (c *ethClient) Close() {
 	c.client.Close()
 }
 
 // BlockNumber returns the current block number.
-func (c *EthClient) BlockNumber(ctx context.Context) (uint64, error) {
+func (c *ethClient) BlockNumber(ctx context.Context) (uint64, error) {
 	return c.client.BlockNumber(ctx)
 }
 
 // FilterLogs fetches logs matching the given filter query.
-func (c *EthClient) FilterLogs(ctx context.Context, query ethereum.FilterQuery) ([]types.Log, error) {
+func (c *ethClient) FilterLogs(ctx context.Context, query ethereum.FilterQuery) ([]types.Log, error) {
 	return c.client.FilterLogs(ctx, query)
 }
 
 // SubscribeFilterLogs subscribes to logs matching the filter query.
-func (c *EthClient) SubscribeFilterLogs(ctx context.Context, query ethereum.FilterQuery, ch chan<- types.Log) (ethereum.Subscription, error) {
+func (c *ethClient) SubscribeFilterLogs(ctx context.Context, query ethereum.FilterQuery, ch chan<- types.Log) (ethereum.Subscription, error) {
 	return c.client.SubscribeFilterLogs(ctx, query, ch)
 }
 

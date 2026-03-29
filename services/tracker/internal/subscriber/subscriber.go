@@ -8,30 +8,38 @@ import (
 
 	"sagaindexer/services/tracker/internal/domain"
 	"sagaindexer/services/tracker/internal/repository"
+	"sagaindexer/shared/metrics"
 
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 )
 
+// EthClient defines the methods used by the subscriber to interact with the Ethereum network.
+type EthClient interface {
+	FilterLogs(ctx context.Context, query ethereum.FilterQuery) ([]types.Log, error)
+	BlockNumber(ctx context.Context) (uint64, error)
+	HeaderByNumber(ctx context.Context, number *big.Int) (*types.Header, error)
+}
+
 // Subscriber handles blockchain event subscription and persistence.
 type Subscriber struct {
-	client       *EthClient
-	decoder      *Decoder
-	eventRepo    *repository.EventRepository
-	checkpointRepo *repository.CheckpointRepository
-	pools        []common.Address
+	client         EthClient
+	decoder        *Decoder
+	eventRepo      *repository.EventRepository
+	checkpointRepo *repository.CheckpointRepo
+	pools          []common.Address
 }
 
 // NewSubscriber creates a new event subscriber.
 func NewSubscriber(
-	client *EthClient,
+	client EthClient,
 	eventRepo *repository.EventRepository,
-	checkpointRepo *repository.CheckpointRepository,
+	checkpointRepo *repository.CheckpointRepo,
 	pools []common.Address,
 ) *Subscriber {
 	return &Subscriber{
 		client:         client,
-		decoder:        NewDecoder(),
+		decoder:        NewDecoder(), // Original call
 		eventRepo:      eventRepo,
 		checkpointRepo: checkpointRepo,
 		pools:          pools,
@@ -61,7 +69,7 @@ func (s *Subscriber) Backfill(ctx context.Context, startBlock, endBlock uint64) 
 				UpdatedAt:   time.Now(),
 			}
 			if err := s.checkpointRepo.Save(cp); err != nil {
-				return fmt.Errorf("save checkpoint: %w", err)
+				return 0, fmt.Errorf("save checkpoint: %w", err)
 			}
 		}
 	}
@@ -108,6 +116,7 @@ func (s *Subscriber) processLog(log types.Log) error {
 				return fmt.Errorf("insert swap: %w", err)
 			}
 		}
+		metrics.RecordEvent("swap", event.PoolAddress.Hex())
 	} else if IsMintEvent(log.Topics[0]) {
 		event, err := s.decoder.DecodeMint(log)
 		if err != nil {
@@ -118,6 +127,7 @@ func (s *Subscriber) processLog(log types.Log) error {
 				return fmt.Errorf("insert mint: %w", err)
 			}
 		}
+		metrics.RecordEvent("mint", event.PoolAddress.Hex())
 	} else if IsBurnEvent(log.Topics[0]) {
 		event, err := s.decoder.DecodeBurn(log)
 		if err != nil {
@@ -128,6 +138,7 @@ func (s *Subscriber) processLog(log types.Log) error {
 				return fmt.Errorf("insert burn: %w", err)
 			}
 		}
+		metrics.RecordEvent("burn", event.PoolAddress.Hex())
 	}
 
 	return nil
@@ -135,16 +146,22 @@ func (s *Subscriber) processLog(log types.Log) error {
 
 // GetStartBlock determines where to start indexing based on checkpoints.
 func (s *Subscriber) GetStartBlock(ctx context.Context, configuredStart uint64) (uint64, error) {
-	// Find the lowest checkpoint among all pools
 	var lowestBlock uint64 = 0
 	foundAny := false
 
 	for _, pool := range s.pools {
 		cp, err := s.checkpointRepo.Get(pool)
 		if err == repository.ErrCheckpointNotFound {
-			continue
-		}
-		if err != nil {
+			cp = &domain.Checkpoint{
+				PoolAddress: pool,
+				BlockNumber: configuredStart,
+				UpdatedAt:   time.Now(),
+			}
+			if err := s.checkpointRepo.Save(cp); err != nil {
+				return 0, fmt.Errorf("save initial checkpoint: %w", err)
+			}
+			metrics.SetBlockIndexed(pool.Hex(), configuredStart)
+		} else if err != nil {
 			return 0, fmt.Errorf("get checkpoint: %w", err)
 		}
 
@@ -155,17 +172,21 @@ func (s *Subscriber) GetStartBlock(ctx context.Context, configuredStart uint64) 
 	}
 
 	if foundAny {
-		// Resume from checkpoint + 1
+		metrics.SetBlockIndexed("overall", lowestBlock)
 		return lowestBlock + 1, nil
 	}
 
-	// No checkpoints - use configured start block
 	if configuredStart > 0 {
+		metrics.SetBlockIndexed("overall", configuredStart)
 		return configuredStart, nil
 	}
 
-	// Default to current block
-	return s.client.BlockNumber(ctx)
+	currentBlock, err := s.client.BlockNumber(ctx)
+	if err != nil {
+		return 0, fmt.Errorf("get current block: %w", err)
+	}
+	metrics.SetBlockIndexed("overall", currentBlock)
+	return currentBlock, nil
 }
 
 // isDuplicateError checks if an error is a SQLite UNIQUE constraint violation.
@@ -173,7 +194,6 @@ func isDuplicateError(err error) bool {
 	if err == nil {
 		return false
 	}
-	// SQLite returns "UNIQUE constraint failed" for duplicate inserts
 	return contains(err.Error(), "UNIQUE constraint failed")
 }
 

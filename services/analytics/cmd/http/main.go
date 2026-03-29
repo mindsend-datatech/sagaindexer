@@ -49,6 +49,7 @@ func main() {
 		DisableStartupMessage: true,
 	})
 	app.Use(recover.New())
+	app.Use(metrics.FiberMiddleware("analytics-http")) // Add metrics middleware
 
 	app.Get("/health", func(c *fiber.Ctx) error {
 		return c.JSON(fiber.Map{"status": "healthy"})

@@ -1,0 +1,13 @@
+mode: set
+sagaindexer/shared/metrics/metrics.go:106.13,119.2 1 1
+sagaindexer/shared/metrics/metrics.go:122.29,124.2 1 1
+sagaindexer/shared/metrics/metrics.go:127.86,130.2 2 1
+sagaindexer/shared/metrics/metrics.go:133.80,136.2 2 1
+sagaindexer/shared/metrics/metrics.go:139.42,141.2 1 1
+sagaindexer/shared/metrics/metrics.go:144.49,146.2 1 1
+sagaindexer/shared/metrics/metrics.go:149.53,151.2 1 1
+sagaindexer/shared/metrics/metrics.go:154.51,156.2 1 1
+sagaindexer/shared/metrics/metrics.go:159.73,160.128 1 1
+sagaindexer/shared/metrics/metrics.go:160.128,164.17 4 1
+sagaindexer/shared/metrics/metrics.go:164.17,166.4 1 1
+sagaindexer/shared/metrics/metrics.go:167.3,168.19 2 1

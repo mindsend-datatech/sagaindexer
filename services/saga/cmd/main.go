@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"log"
+	"net/http" // Add this import
 	"os"
 	"os/signal"
 	"syscall"
@@ -11,6 +12,7 @@ import (
 	"sagaindexer/services/saga/internal/circuitbreaker"
 	"sagaindexer/services/saga/internal/orchestrator"
 	"sagaindexer/services/saga/internal/repository"
+	"sagaindexer/shared/metrics" // Add this import
 )
 
 func main() {
@@ -33,6 +35,16 @@ func main() {
 		ResetTimeout:     30 * time.Second,
 	})
 
+	// Start metrics server
+	go func() {
+		mux := http.NewServeMux()
+		mux.Handle("/metrics", metrics.Handler())
+		log.Println("Saga metrics server starting on port 8086") // Using 8086 for saga metrics
+		if err := http.ListenAndServe(":8086", mux); err != nil {
+			log.Printf("Error starting saga metrics server: %v", err)
+		}
+	}()
+
 	log.Println("Saga orchestrator initialized")
 	log.Printf("Tracker circuit breaker state: %s", trackerCB.State())
 
@@ -48,6 +60,16 @@ func main() {
 		StartedAt: time.Now(),
 	}
 	sagaRepo.Save(sagaLog)
+
+	// Explicitly execute the saga
+	go func() {
+		log.Println("Executing saga...")
+		if err := saga.Execute(ctx); err != nil {
+			log.Printf("Saga execution failed: %v", err)
+		} else {
+			log.Println("Saga execution completed.")
+		}
+	}()
 
 	<-ctx.Done()
 	log.Println("Saga orchestrator stopped")

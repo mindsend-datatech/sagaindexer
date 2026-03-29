@@ -1,11 +1,13 @@
 package metrics
 
 import (
+	"context"
 	"net/http"
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
+	"google.golang.org/grpc"
 )
 
 var (
@@ -151,4 +153,18 @@ func SetCircuitBreakerState(name string, state int) {
 // RecordSagaExecution records a saga execution.
 func RecordSagaExecution(sagaName, status string) {
 	SagaExecutions.WithLabelValues(sagaName, status).Inc()
+}
+
+// UnaryServerInterceptor returns a new unary server interceptor that records metrics.
+func UnaryServerInterceptor(service string) grpc.UnaryServerInterceptor {
+	return func(ctx context.Context, req interface{}, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (interface{}, error) {
+		start := time.Now()
+		resp, err := handler(ctx, req)
+		status := "ok"
+		if err != nil {
+			status = "error"
+		}
+		RecordGRPCRequest(service, info.FullMethod, status, time.Since(start))
+		return resp, err
+	}
 }

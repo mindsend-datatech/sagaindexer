@@ -1,11 +1,44 @@
 package metrics
 
 import (
+	"context"
+	"errors"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+	"google.golang.org/grpc"
 )
+
+func TestUnaryServerInterceptor(t *testing.T) {
+	interceptor := UnaryServerInterceptor("test-service")
+	ctx := context.Background()
+	req := "test-request"
+	info := &grpc.UnaryServerInfo{
+		FullMethod: "/test.Service/TestMethod",
+	}
+
+	t.Run("Success", func(t *testing.T) {
+		handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+			return "test-response", nil
+		}
+
+		resp, err := interceptor(ctx, req, info, handler)
+		require.NoError(t, err)
+		assert.Equal(t, "test-response", resp)
+	})
+
+	t.Run("Error", func(t *testing.T) {
+		handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+			return nil, errors.New("test-error")
+		}
+
+		resp, err := interceptor(ctx, req, info, handler)
+		require.Error(t, err)
+		assert.Nil(t, resp)
+	})
+}
 
 func TestRecordHTTPRequest(t *testing.T) {
 	RecordHTTPRequest("auth", "GET", "/health", "200", 100*time.Millisecond)
