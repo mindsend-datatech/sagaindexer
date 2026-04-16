@@ -1,21 +1,27 @@
 package main
 
 import (
+	"fmt"
 	"log"
 	"net"
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
+	"time"
+	"context"
 
 	analyticsv1 "sagaindexer/gen/proto/analytics/v1"
 	trackerv1 "sagaindexer/gen/proto/tracker/v1"
 	"sagaindexer/services/analytics/internal/config"
 	analyticsgrpc "sagaindexer/services/analytics/internal/grpc"
+	"sagaindexer/services/analytics/internal/exporter"
+	"sagaindexer/services/analytics/internal/metadata"
+	"sagaindexer/shared/auth"
 	"sagaindexer/shared/metrics"
 
 	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/reflection"
 )
 
@@ -25,7 +31,7 @@ func main() {
 		log.Fatalf("Failed to load config: %v", err)
 	}
 
-	server, cleanup, err := setupServer(cfg)
+	server, trackerClient, cleanup, err := setupServer(cfg)
 	if err != nil {
 		log.Fatalf("Failed to setup server: %v", err)
 	}
@@ -53,6 +59,18 @@ func main() {
 		server.GracefulStop()
 	}()
 
+	// Start metrics exporter for configured pools
+	if poolAddrs := os.Getenv("POOL_ADDRESSES"); poolAddrs != "" {
+		pools := strings.Split(poolAddrs, ",")
+		metaClient, err := metadata.NewClient(cfg.RPCURL, cfg.RedisURL)
+		if err != nil {
+			log.Printf("Warning: failed to initialize metadata client: %v", err)
+		} else {
+			exp := exporter.NewMetricsExporter(trackerClient, metaClient, pools, 300*time.Second)
+			go exp.Start(context.Background())
+		}
+	}
+
 	log.Printf("Analytics service starting on port %s", cfg.GRPCPort)
 	if err := server.Serve(lis); err != nil {
 		log.Fatalf("Failed to serve: %v", err)
@@ -60,23 +78,51 @@ func main() {
 }
 
 // setupServer creates the gRPC server with all dependencies.
-func setupServer(cfg *config.Config) (*grpc.Server, func(), error) {
+func setupServer(cfg *config.Config) (*grpc.Server, trackerv1.TrackerServiceClient, func(), error) {
+	// Setup tracker client credentials
+	dialOpts := []grpc.DialOption{
+		grpc.WithDefaultCallOptions(grpc.MaxCallRecvMsgSize(100 * 1024 * 1024)),
+	}
+
+	if cfg.TLSCert != "" && cfg.TLSKey != "" && cfg.TLSCA != "" {
+		creds, err := auth.LoadClientCredentials(cfg.TLSCert, cfg.TLSKey, cfg.TLSCA)
+		if err != nil {
+			return nil, nil, nil, fmt.Errorf("load client mTLS credentials: %w", err)
+		}
+		dialOpts = append(dialOpts, grpc.WithTransportCredentials(creds))
+		log.Println("mTLS enabled for tracker client connection")
+	} else {
+		// Use insecure for local dev if TLS not configured
+		dialOpts = append(dialOpts, grpc.WithInsecure())
+		log.Println("WARNING: mTLS is not enabled for tracker client (using insecure)")
+	}
+
 	// Connect to tracker service
-	trackerConn, err := grpc.NewClient(
-		cfg.TrackerGRPCURL,
-		grpc.WithTransportCredentials(insecure.NewCredentials()),
-		grpc.WithDefaultCallOptions(grpc.MaxCallRecvMsgSize(100*1024*1024)), // 100 MB
-	)
+	trackerConn, err := grpc.Dial(cfg.TrackerGRPCURL, dialOpts...)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
 
 	trackerClient := trackerv1.NewTrackerServiceClient(trackerConn)
 
-	// Create gRPC server with metrics interceptor
-	grpcServer := grpc.NewServer(
+	// Setup server credentials
+	serverOpts := []grpc.ServerOption{
 		grpc.UnaryInterceptor(metrics.UnaryServerInterceptor("analytics")),
-	)
+	}
+
+	if cfg.TLSCert != "" && cfg.TLSKey != "" && cfg.TLSCA != "" {
+		creds, err := auth.LoadServerCredentials(cfg.TLSCert, cfg.TLSKey, cfg.TLSCA)
+		if err != nil {
+			return nil, nil, nil, fmt.Errorf("load server mTLS credentials: %w", err)
+		}
+		serverOpts = append(serverOpts, grpc.Creds(creds))
+		log.Println("mTLS enabled for analytics server")
+	} else {
+		log.Println("WARNING: mTLS is not enabled for analytics server")
+	}
+
+	// Create gRPC server
+	grpcServer := grpc.NewServer(serverOpts...)
 	analyticsServer := analyticsgrpc.NewServer(trackerClient)
 	analyticsv1.RegisterAnalyticsServiceServer(grpcServer, analyticsServer)
 
@@ -87,5 +133,5 @@ func setupServer(cfg *config.Config) (*grpc.Server, func(), error) {
 		trackerConn.Close()
 	}
 
-	return grpcServer, cleanup, nil
+	return grpcServer, trackerClient, cleanup, nil
 }
