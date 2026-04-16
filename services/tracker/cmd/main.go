@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"net"
 	"net/http"
@@ -15,6 +16,7 @@ import (
 	trackergrpc "sagaindexer/services/tracker/internal/grpc"
 	"sagaindexer/services/tracker/internal/repository"
 	"sagaindexer/services/tracker/internal/subscriber"
+	"sagaindexer/shared/auth"
 	"sagaindexer/shared/metrics"
 
 	"google.golang.org/grpc"
@@ -33,21 +35,21 @@ func main() {
 		cancel()
 	}()
 
-	if err := run(ctx); err != nil {
+	if err := run(ctx, cancel); err != nil {
 		log.Fatalf("Error: %v", err)
 	}
 }
 
-func run(ctx context.Context) error {
+func run(ctx context.Context, cancel context.CancelFunc) error {
 	cfg, err := config.Load()
 	if err != nil {
 		return err
 	}
 
-	return runWithConfig(ctx, cfg)
+	return runWithConfig(ctx, cancel, cfg)
 }
 
-func runWithConfig(ctx context.Context, cfg *config.Config) error {
+func runWithConfig(ctx context.Context, cancel context.CancelFunc, cfg *config.Config) error {
 	log.Printf("Starting tracker with %d pools", len(cfg.Pools))
 	for _, pool := range cfg.Pools {
 		log.Printf("  - %s", pool.Address.Hex())
@@ -67,11 +69,11 @@ func runWithConfig(ctx context.Context, cfg *config.Config) error {
 	defer client.Close()
 	log.Println("Connected to Ethereum node")
 
-	return runWithDeps(ctx, cfg, db, client)
+	return runWithDeps(ctx, cancel, cfg, db, client)
 }
 
 // runWithDeps runs the tracker with injected dependencies for testing.
-func runWithDeps(ctx context.Context, cfg *config.Config, db *repository.DB, client subscriber.EthClient) error {
+func runWithDeps(ctx context.Context, cancel context.CancelFunc, cfg *config.Config, db *repository.DB, client subscriber.EthClient) error {
 	// Start metrics server early so it's available during backfill
 	go func() {
 		mux := http.NewServeMux()
@@ -84,11 +86,13 @@ func runWithDeps(ctx context.Context, cfg *config.Config, db *repository.DB, cli
 
 	eventRepo := repository.NewEventRepository(db)
 	checkpointRepo := repository.NewCheckpointRepository(db)
+	blockRepo := repository.NewBlockRepository(db)
 
 	sub := subscriber.NewSubscriber(
 		client,
 		eventRepo,
 		checkpointRepo,
+		blockRepo,
 		domain.PoolAddresses(cfg.Pools),
 	)
 
@@ -97,18 +101,14 @@ func runWithDeps(ctx context.Context, cfg *config.Config, db *repository.DB, cli
 		return err
 	}
 
-	currentBlock, err := client.BlockNumber(ctx)
-	if err != nil {
-		return err
-	}
-
-	log.Printf("Starting backfill from block %d to %d", startBlock, currentBlock)
-
-	if err := sub.Backfill(ctx, startBlock, currentBlock); err != nil {
-		return err
-	}
-
-	log.Println("Backfill complete")
+	// Start background synchronization
+	go func() {
+		log.Printf("Starting background synchronization from block %d", startBlock)
+		if err := sub.Start(ctx, startBlock); err != nil {
+			log.Printf("Fatal error in synchronization loop: %v", err)
+			cancel() // Signal shutdown if sync fails
+		}
+	}()
 
 	printStats(cfg, eventRepo)
 
@@ -123,11 +123,23 @@ func startGRPCServer(ctx context.Context, cfg *config.Config, eventRepo *reposit
 		return err
 	}
 
-	grpcServer := grpc.NewServer(
-		grpc.UnaryInterceptor(metrics.UnaryServerInterceptor("tracker")),
-		grpc.MaxRecvMsgSize(100*1024*1024), // 100 MB
-		grpc.MaxSendMsgSize(100*1024*1024), // 100 MB
-	)
+	var opts []grpc.ServerOption
+	opts = append(opts, grpc.UnaryInterceptor(metrics.UnaryServerInterceptor("tracker")))
+	opts = append(opts, grpc.MaxRecvMsgSize(100*1024*1024))
+	opts = append(opts, grpc.MaxSendMsgSize(100*1024*1024))
+
+	if cfg.TLSCert != "" && cfg.TLSKey != "" && cfg.TLSCA != "" {
+		creds, err := auth.LoadServerCredentials(cfg.TLSCert, cfg.TLSKey, cfg.TLSCA)
+		if err != nil {
+			return fmt.Errorf("load mTLS credentials: %w", err)
+		}
+		opts = append(opts, grpc.Creds(creds))
+		log.Println("mTLS enabled for gRPC server")
+	} else {
+		log.Println("WARNING: mTLS is not enabled (missing TLS_CERT, TLS_KEY, or TLS_CA)")
+	}
+
+	grpcServer := grpc.NewServer(opts...)
 	trackerServer := trackergrpc.NewServer(eventRepo, checkpointRepo)
 	trackerv1.RegisterTrackerServiceServer(grpcServer, trackerServer)
 	reflection.Register(grpcServer)
