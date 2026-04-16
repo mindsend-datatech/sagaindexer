@@ -77,6 +77,12 @@ message PoolStatsResponse {
   TimeRange time_range = 9;
   uint64 from_block = 10;
   uint64 to_block = 11;
+
+  // Advanced DeFi Metrics
+  string impermanent_loss = 12;   // Theoretical percentage (formatted as string)
+  string volatility = 13;         // Price standard deviation
+  string arbitrage_intensity = 14;// Deviation frequency index
+  string capital_efficiency = 15; // Volume / Liquidity ratio
 }
 
 // AnalyticsService provides pool analytics and calculations.

@@ -243,12 +243,19 @@ func (s *Server) GetPoolStats(ctx context.Context, req *analyticsv1.PoolStatsReq
 
 	// Calculate stats
 	calc := calculator.NewStatsCalculator()
+	advancedDataPoints := make([]calculator.DataPoint, 0)
 	for _, event := range eventsResp.Events {
 		switch e := event.Event.(type) {
 		case *trackerv1.PoolEvent_Swap:
 			amount0, _ := new(big.Int).SetString(e.Swap.Amount0, 10)
 			amount1, _ := new(big.Int).SetString(e.Swap.Amount1, 10)
 			calc.AddSwap(amount0, amount1)
+
+			advancedDataPoints = append(advancedDataPoints, calculator.DataPoint{
+				BlockNumber: e.Swap.BlockNumber,
+				Tick:        e.Swap.Tick,
+				Timestamp:   e.Swap.Timestamp,
+			})
 		case *trackerv1.PoolEvent_Mint:
 			amount0, _ := new(big.Int).SetString(e.Mint.Amount0, 10)
 			amount1, _ := new(big.Int).SetString(e.Mint.Amount1, 10)
@@ -262,18 +269,29 @@ func (s *Server) GetPoolStats(ctx context.Context, req *analyticsv1.PoolStatsReq
 
 	stats := calc.GetStats()
 
+	// Calculate advanced stats
+	advancedCalc := calculator.NewAdvancedStatsCalculator(advancedDataPoints)
+	// For efficiency, we need a volume estimate in one of the tokens (using Volume0)
+	// and a liquidity estimate (simplified to 1.0 if not easily available here)
+	v0Float, _ := new(big.Float).SetInt(stats.Volume0).Float64()
+	advancedStats := advancedCalc.Calculate(v0Float, 1.0) // Liquidity normalization simplified
+
 	return &analyticsv1.PoolStatsResponse{
-		PoolAddress: req.PoolAddress,
-		SwapCount:   stats.SwapCount,
-		MintCount:   stats.MintCount,
-		BurnCount:   stats.BurnCount,
-		Volume0:     stats.Volume0.String(),
-		Volume1:     stats.Volume1.String(),
-		Fees0:       stats.Fees0.String(),
-		Fees1:       stats.Fees1.String(),
-		TimeRange:   req.TimeRange,
-		FromBlock:   fromBlock,
-		ToBlock:     endBlock,
+		PoolAddress:        req.PoolAddress,
+		SwapCount:          stats.SwapCount,
+		MintCount:          stats.MintCount,
+		BurnCount:          stats.BurnCount,
+		Volume0:            stats.Volume0.String(),
+		Volume1:            stats.Volume1.String(),
+		Fees0:              stats.Fees0.String(),
+		Fees1:              stats.Fees1.String(),
+		TimeRange:          req.TimeRange,
+		FromBlock:          fromBlock,
+		ToBlock:            endBlock,
+		ImpermanentLoss:    fmt.Sprintf("%.6f%%", advancedStats.ImpermanentLoss*100),
+		Volatility:         fmt.Sprintf("%.6f", advancedStats.Volatility),
+		ArbitrageIntensity: fmt.Sprintf("%.4f", advancedStats.ArbitrageIntensity),
+		CapitalEfficiency:  fmt.Sprintf("%.4f", advancedStats.CapitalEfficiency),
 	}, nil
 }
 
