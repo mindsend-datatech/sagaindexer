@@ -44,3 +44,12 @@ docs/visualizations/10_atraso_propagacao.png
 docs/visualizations/10_lag_propagacao.png
 docs/visualizations/11_otimizacao_lote.png
 docs/visualizations/12_matriz_qualidade.png
+
+# Go Artifacts
+bin/
+main
+*.out
+*.prof
+*.test
+coverage.out
+
