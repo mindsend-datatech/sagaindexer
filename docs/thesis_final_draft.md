@@ -52,7 +52,7 @@ A Tabela 1 sintetiza as medições empíricas obtidas no ambiente XeonIndexer:
 
 Uma das maiores contribuições deste trabalho reside na otimização da recuperação de metadados da blockchain. A implementação de um cache em memória LRU-style para timestamps de blocos eliminou a necessidade de chamadas RPC redundantes para o nó Ethereum, com impacto proporcional ao volume de dados processado (Figura 2).
 
-![Impacto do Cache Avançado](./03_cache_impact_advanced.png)
+![Impacto do Cache Avançado](./visualizations/03_cache_impact_advanced.png)
 *Figura 2: Impacto do cache de metadados em diferentes cenários de carga.*
 
 A latência média para obter o timestamp de um bloco caiu de **10,1 ms** (chamada remota) para apenas **482 ns** (acesso em memória), um ganho de performance de **21.000x**. Esta otimização é fundamental para o processamento de blocos de alta densidade de eventos, como ocorre em pools de alta liquidez.
@@ -75,7 +75,7 @@ O sistema de indexação foi testado com um pool de trabalhadores (workers) para
 
 A Figura 5 detalha a curva de escalabilidade vertical real obtida no ambiente Xeon, comparando o desempenho medido com a escalabilidade linear teórica.
 
-![Escalabilidade Xeon Real](./04a_throughput_scalability_xeon_v2.png)
+![Escalabilidade Xeon Real](./visualizations/04a_throughput_scalability_xeon_v2.png)
 *Figura 5: Curva de escalabilidade vertical medida em hardware Intel Xeon (28 Cores).*
 
 ### 4.5 Limitações e Desafios Operacionais

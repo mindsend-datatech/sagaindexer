@@ -144,7 +144,7 @@ Metrics regarding data timeliness, batch optimization, and software maintainabil
 
 | Propagation Lag | Batch Optimization | Cache Impact | mTLS Overhead |
 |-----------------|--------------------|--------------|----------------|
-| ![Lag](visualizations/10_propagation_lag.png) | ![Batch](visualizations/11_batching_optimum.png) | ![Cache](thesis_cache_impact.png) | ![mTLS](thesis_mtls_overhead.png) |
+| ![Lag](visualizations/10_propagation_lag.png) | ![Batch](visualizations/11_batching_optimum.png) | ![Cache](visualizations/thesis_cache_impact.png) | ![mTLS](visualizations/thesis_mtls_overhead.png) |
 | *Block-to-API propagation lag.* | *Database "Sweet Spot" discovery.* | *21,000x fetch improvement.* | *Negligible security cost.* |
 
 ### Summary Matrix
