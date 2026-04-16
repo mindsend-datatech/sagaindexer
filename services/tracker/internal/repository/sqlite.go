@@ -99,6 +99,11 @@ func (db *DB) migrate() error {
 		updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 	);
 
+	CREATE TABLE IF NOT EXISTS blocks (
+		number INTEGER PRIMARY KEY,
+		timestamp INTEGER NOT NULL
+	);
+
 	CREATE INDEX IF NOT EXISTS idx_swap_pool_block ON swap_events(pool_address, block_number);
 	CREATE INDEX IF NOT EXISTS idx_mint_pool_block ON mint_events(pool_address, block_number);
 	CREATE INDEX IF NOT EXISTS idx_burn_pool_block ON burn_events(pool_address, block_number);

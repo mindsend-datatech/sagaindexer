@@ -175,6 +175,27 @@ func (r *EventRepository) CountBurnsByPool(pool common.Address) (int, error) {
 	return count, err
 }
 
+// IsEventProcessed checks if a log with the given txHash and logIndex has already been persisted.
+func (r *EventRepository) IsEventProcessed(txHash common.Hash, logIndex uint) (bool, error) {
+	var exists bool
+	query := `
+		SELECT EXISTS (
+			SELECT 1 FROM swap_events WHERE tx_hash = ? AND log_index = ?
+			UNION ALL
+			SELECT 1 FROM mint_events WHERE tx_hash = ? AND log_index = ?
+			UNION ALL
+			SELECT 1 FROM burn_events WHERE tx_hash = ? AND log_index = ?
+		)`
+	
+	err := r.db.QueryRow(query, 
+		txHash.Hex(), logIndex,
+		txHash.Hex(), logIndex,
+		txHash.Hex(), logIndex,
+	).Scan(&exists)
+	
+	return exists, err
+}
+
 func scanSwapRows(rows *sql.Rows) ([]domain.SwapEvent, error) {
 	var events []domain.SwapEvent
 	for rows.Next() {
