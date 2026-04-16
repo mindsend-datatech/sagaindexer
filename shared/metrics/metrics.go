@@ -101,6 +101,47 @@ var (
 		},
 		[]string{"service", "state"},
 	)
+
+	// Advanced Analytics Gauges
+	PoolImpermanentLoss = prometheus.NewGaugeVec(
+		prometheus.GaugeOpts{
+			Name: "analytics_pool_impermanent_loss",
+			Help: "Theoretical impermanent loss percentage",
+		},
+		[]string{"pool", "token0", "token1", "pool_name"},
+	)
+
+	PoolVolatility = prometheus.NewGaugeVec(
+		prometheus.GaugeOpts{
+			Name: "analytics_pool_volatility",
+			Help: "Realized price volatility",
+		},
+		[]string{"pool", "token0", "token1", "pool_name"},
+	)
+
+	PoolArbitrageIntensity = prometheus.NewGaugeVec(
+		prometheus.GaugeOpts{
+			Name: "analytics_pool_arbitrage_intensity",
+			Help: "Frequency of price deviations from TWAP",
+		},
+		[]string{"pool", "token0", "token1", "pool_name"},
+	)
+
+	PoolCapitalEfficiency = prometheus.NewGaugeVec(
+		prometheus.GaugeOpts{
+			Name: "analytics_pool_capital_efficiency",
+			Help: "Volume / Liquidity ratio",
+		},
+		[]string{"pool", "token0", "token1", "pool_name"},
+	)
+
+	PoolVolume24h = prometheus.NewGaugeVec(
+		prometheus.GaugeOpts{
+			Name: "analytics_pool_volume_24h_total",
+			Help: "Total volume in token0 over last 24h",
+		},
+		[]string{"pool", "token0", "token1", "pool_name"},
+	)
 )
 
 func init() {
@@ -115,6 +156,11 @@ func init() {
 		SagaExecutions,
 		ActiveSessions,
 		DatabaseConnections,
+		PoolImpermanentLoss,
+		PoolVolatility,
+		PoolArbitrageIntensity,
+		PoolCapitalEfficiency,
+		PoolVolume24h,
 	)
 }
 
@@ -167,4 +213,13 @@ func UnaryServerInterceptor(service string) grpc.UnaryServerInterceptor {
 		RecordGRPCRequest(service, info.FullMethod, status, time.Since(start))
 		return resp, err
 	}
+}
+
+// SetPoolAdvancedMetrics sets the advanced DeFi metrics for a pool.
+func SetPoolAdvancedMetrics(pool, t0, t1, name string, il, vol, arb, eff, vol24h float64) {
+	PoolImpermanentLoss.WithLabelValues(pool, t0, t1, name).Set(il)
+	PoolVolatility.WithLabelValues(pool, t0, t1, name).Set(vol)
+	PoolArbitrageIntensity.WithLabelValues(pool, t0, t1, name).Set(arb)
+	PoolCapitalEfficiency.WithLabelValues(pool, t0, t1, name).Set(eff)
+	PoolVolume24h.WithLabelValues(pool, t0, t1, name).Set(vol24h)
 }
