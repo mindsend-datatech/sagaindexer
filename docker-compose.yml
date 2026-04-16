@@ -13,6 +13,8 @@ services:
       - tracker-http
     networks:
       - sagaindexer-net
+    volumes:
+      - ./gateway/config/krakend.json:/etc/krakend/krakend.json:ro
     restart: unless-stopped
 
   # Auth Service - JWT authentication

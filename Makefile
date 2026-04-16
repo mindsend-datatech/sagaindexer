@@ -1,4 +1,4 @@
-.PHONY: proto proto-install test test-cover test-integration test-e2e bench build build-tracker build-analytics build-auth build-saga docker-build docker-up docker-down docker-logs certs clean
+.PHONY: proto proto-install test test-cover test-integration test-e2e bench build build-tracker build-analytics build-auth build-saga docker-build docker-up docker-down docker-logs certs clean lint lint-install
 
 # Proto generation
 PROTO_DIR := shared/proto
@@ -28,7 +28,8 @@ test:
 	go test ./... -v
 
 test-cover:
-	go test ./... -cover
+	go test ./... -coverprofile=coverage.out
+	go tool cover -func=coverage.out
 
 bench:
 	go test -bench=. -benchmem ./benchmark/...
@@ -71,7 +72,15 @@ docker-logs:
 certs:
 	cd gateway/certs && ./generate.sh
 
+# Linting
+lint-install:
+	go install github.com/golangci/golangci-lint/cmd/golangci-lint@v1.55.2
+
+lint:
+	golangci-lint run ./...
+
 # Clean
 clean:
 	rm -f bin/*
 	rm -rf gen/proto
+	rm -f coverage.out

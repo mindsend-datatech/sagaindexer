@@ -35,13 +35,43 @@
   },
   "endpoints": [
     {
+      "endpoint": "/",
+      "method": "GET",
+      "output_encoding": "json",
+      "backend": [
+        {
+          "url_pattern": "/api/v1/health",
+          "host": ["http://auth:8081"],
+          "encoding": "json"
+        }
+      ],
+      "extra_config": {
+        "proxy": {
+          "static": {
+            "data": {
+              "message": "SagaIndexer API Gateway is Live",
+              "version": "2026.04",
+              "status": "online",
+              "available_routes": [
+                "/health",
+                "/api/v1/auth/register",
+                "/api/v1/auth/login",
+                "/api/v1/pools/{pool}/stats"
+              ]
+            },
+            "strategy": "always"
+          }
+        }
+      }
+    },
+    {
       "endpoint": "/health",
       "method": "GET",
       "output_encoding": "json",
       "backend": [
         {
-          "url_pattern": "/__health",
-          "host": ["http://localhost:8080"],
+          "url_pattern": "/api/v1/health",
+          "host": ["http://auth:8081"],
           "encoding": "json"
         }
       ],
