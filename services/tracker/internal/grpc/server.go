@@ -9,7 +9,6 @@ import (
 	"sagaindexer/services/tracker/internal/repository"
 
 	"github.com/ethereum/go-ethereum/common"
-	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -97,7 +96,7 @@ func (s *Server) GetEvents(ctx context.Context, req *trackerv1.GetEventsRequest)
 }
 
 // StreamEvents subscribes to real-time events (not implemented yet).
-func (s *Server) StreamEvents(req *trackerv1.StreamEventsRequest, stream grpc.ServerStreamingServer[trackerv1.PoolEvent]) error {
+func (s *Server) StreamEvents(req *trackerv1.StreamEventsRequest, stream trackerv1.TrackerService_StreamEventsServer) error {
 	return status.Error(codes.Unimplemented, "streaming not implemented")
 }
 
