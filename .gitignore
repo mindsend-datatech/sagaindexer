@@ -23,3 +23,24 @@ Thumbs.db
 # Certificates (private keys)
 gateway/certs/*.key
 gateway/certs/*.srl
+
+# Local Thesis Drafts (PT-BR)
+docs/theoretical_background.md
+docs/thesis_final_draft.md
+# Local PT-BR Images
+docs/visualizations/*_*
+docs/visualizations/01_estabilidade_serializacao.png
+docs/visualizations/02_banda_acumulada.png
+docs/visualizations/02_economia_banda.png
+docs/visualizations/03_pressao_memoria.png
+docs/visualizations/04_vazao_concorrencia.png
+docs/visualizations/05_latencia_cauda.png
+docs/visualizations/06_crescimento_recursos.png
+docs/visualizations/07_recuperacao_disjuntor.png
+docs/visualizations/08_consistencia_saga.png
+docs/visualizations/09_overhead_orquestracao.png
+docs/visualizations/09_overhead_saga.png
+docs/visualizations/10_atraso_propagacao.png
+docs/visualizations/10_lag_propagacao.png
+docs/visualizations/11_otimizacao_lote.png
+docs/visualizations/12_matriz_qualidade.png

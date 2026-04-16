@@ -4,34 +4,26 @@ A high-performance microservices system for monitoring **Uniswap V3 Concentrated
 
 ## Architecture Overview
 
+```mermaid
+graph TD
+    User((User/Admin)) -->|HTTPS/JSON| Gateway[API Gateway]
+    Gateway -->|gRPC + mTLS| Auth[Auth Service]
+    Gateway -->|gRPC + mTLS| Tracker[Tracker Service]
+    Gateway -->|gRPC + mTLS| Analytics[Analytics Service]
+    
+    subgraph "Security Layer"
+        Auth
+        Tracker
+        Analytics
+    end
+    
+    Tracker -->|RPC| EthNode((Ethereum Node))
+    Tracker -->|Local| SQLite[(SQLite: Events)]
+    Analytics -->|Cache| Redis[(Redis: Metrics)]
+    Auth -->|Persistence| Postgres[(Postgres: Users)]
 ```
-                           ┌─────────────────────────────────────┐
-                           │         External Clients            │
-                           └─────────────────┬───────────────────┘
-                                             │ HTTPS (8081)
-                           ┌─────────────────▼───────────────────┐
-                           │       KrakenD API Gateway           │
-                           │  • JWT Validation                   │
-                           │  • Rate Limiting                    │
-                           │  • CORS / Security                  │
-                           └─────────────────┬───────────────────┘
-                                             │
-          ┌──────────────┬───────────────────┼───────────────────┬──────────────┐
-          │              │                   │                   │              │
-          ▼              ▼                   ▼                   ▼              ▼
-   ┌─────────────┐ ┌───────────┐     ┌─────────────┐     ┌─────────────┐ ┌─────────────┐
-   │    Auth     │ │  Tracker  │     │  Analytics  │     │    Saga     │ │    Redis    │
-   │  (HTTP)     │ │  (gRPC)   │     │   (gRPC)    │     │Orchestrator │ │   (Cache)   │
-   │   :8081     │ │  :50051   │     │   :50052    │     │             │ │    :6379    │
-   └──────┬──────┘ └─────┬─────┘     └──────┬──────┘     └─────────────┘ └─────────────┘
-          │              │                  │
-          ▼              ▼                  │
-   ┌─────────────┐ ┌─────────────┐          │          ┌─────────────────────────────┐
-   │ PostgreSQL  │ │   SQLite    │◄─────────┘          │      Monitoring Stack       │
-   │   (Auth)    │ │  (Events)   │                     │  Prometheus :9090           │
-   └─────────────┘ └─────────────┘                     │  Grafana    :3000           │
-                                                       └─────────────────────────────┘
-```
+
+For more details on the system design, check the [Architecture Deep Dive](docs/ARCHITECTURE.md).
 
 ## Services
 
