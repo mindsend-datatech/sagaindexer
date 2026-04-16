@@ -14,6 +14,9 @@ type Config struct {
 	Pools      []domain.Pool
 	StartBlock uint64
 	GRPCPort   string
+	TLSCert    string
+	TLSKey     string
+	TLSCA      string
 }
 
 // Load reads configuration from environment variables.
@@ -56,5 +59,8 @@ func Load() (*Config, error) {
 		Pools:      pools,
 		StartBlock: startBlock,
 		GRPCPort:   grpcPort,
+		TLSCert:    os.Getenv("TLS_CERT"),
+		TLSKey:     os.Getenv("TLS_KEY"),
+		TLSCA:      os.Getenv("TLS_CA"),
 	}, nil
 }

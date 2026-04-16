@@ -1,6 +1,6 @@
 # SagaIndexer - DeFi Liquidity Monitor
 
-A high-performance microservices system for monitoring **Uniswap V3 Concentrated Liquidity Pools** on Ethereum, developed as part of an MBA thesis at USP/Esalq.
+A high-performance microservices system for monitoring **Uniswap V3 Concentrated Liquidity Pools** on Ethereum, developed as part of an MBA thesis at USP/Esalq (Final Version 2026).
 
 ## Architecture Overview
 
@@ -8,7 +8,7 @@ A high-performance microservices system for monitoring **Uniswap V3 Concentrated
                            ┌─────────────────────────────────────┐
                            │         External Clients            │
                            └─────────────────┬───────────────────┘
-                                             │ HTTPS (8080)
+                                             │ HTTPS (8081)
                            ┌─────────────────▼───────────────────┐
                            │       KrakenD API Gateway           │
                            │  • JWT Validation                   │
@@ -137,20 +137,20 @@ docker-compose up --build
 ### 5. Access API
 ```bash
 # Health check
-curl http://localhost:8080/health
+curl http://localhost:8081/health
 
 # Register user
-curl -X POST http://localhost:8080/api/v1/auth/register \
+curl -X POST http://localhost:8081/api/v1/auth/register \
   -H "Content-Type: application/json" \
   -d '{"email":"user@example.com","password":"securepass123"}'
 
 # Login
-curl -X POST http://localhost:8080/api/v1/auth/login \
+curl -X POST http://localhost:8081/api/v1/auth/login \
   -H "Content-Type: application/json" \
   -d '{"email":"user@example.com","password":"securepass123"}'
 
 # Get pool stats (with JWT)
-curl http://localhost:8080/api/v1/pools/0x8ad599c3.../stats \
+curl http://localhost:8081/api/v1/pools/0x8ad599c3.../stats \
   -H "Authorization: Bearer <token>"
 ```
 
@@ -365,4 +365,4 @@ MIT License - See [LICENSE](LICENSE) for details.
 ---
 
 **Author:** Developed for USP/Esalq MBA Program
-**Year:** 2025
+**Year:** 2026
