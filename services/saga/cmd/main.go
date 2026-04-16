@@ -2,17 +2,24 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"log"
-	"net/http" // Add this import
+	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
 	"time"
 
+	analyticsv1 "sagaindexer/gen/proto/analytics/v1"
+	trackerv1 "sagaindexer/gen/proto/tracker/v1"
 	"sagaindexer/services/saga/internal/circuitbreaker"
+	"sagaindexer/services/saga/internal/config"
 	"sagaindexer/services/saga/internal/orchestrator"
 	"sagaindexer/services/saga/internal/repository"
-	"sagaindexer/shared/metrics" // Add this import
+	"sagaindexer/shared/auth"
+	"sagaindexer/shared/metrics"
+
+	"google.golang.org/grpc"
 )
 
 func main() {
@@ -28,7 +35,29 @@ func main() {
 		cancel()
 	}()
 
+	cfg, err := config.Load()
+	if err != nil {
+		log.Fatalf("Failed to load config: %v", err)
+	}
+
+	// Initialize gRPC clients with mTLS
+	trackerConn, err := dialService(cfg.TrackerGRPCURL, cfg)
+	if err != nil {
+		log.Fatalf("Failed to connect to tracker: %v", err)
+	}
+	defer trackerConn.Close()
+	trackerClient := trackerv1.NewTrackerServiceClient(trackerConn)
+
+	analyticsConn, err := dialService(cfg.AnalyticsGRPCURL, cfg)
+	if err != nil {
+		log.Fatalf("Failed to connect to analytics: %v", err)
+	}
+	defer analyticsConn.Close()
+	analyticsClient := analyticsv1.NewAnalyticsServiceClient(analyticsConn)
+
 	// Initialize components
+	// TODO: Replace with persistent repository (PostgreSQL/SQLite) for production resilience.
+	// Current implementation uses in-memory logging for POC performance benchmarking.
 	sagaRepo := repository.NewMemorySagaLogRepository()
 	trackerCB := circuitbreaker.New("tracker", circuitbreaker.Config{
 		FailureThreshold: 5,
@@ -39,29 +68,28 @@ func main() {
 	go func() {
 		mux := http.NewServeMux()
 		mux.Handle("/metrics", metrics.Handler())
-		log.Println("Saga metrics server starting on port 8086") // Using 8086 for saga metrics
+		log.Println("Saga metrics server starting on port 8086")
 		if err := http.ListenAndServe(":8086", mux); err != nil {
 			log.Printf("Error starting saga metrics server: %v", err)
 		}
 	}()
 
 	log.Println("Saga orchestrator initialized")
-	log.Printf("Tracker circuit breaker state: %s", trackerCB.State())
 
 	// Example: Create a block processing saga
-	saga := createBlockProcessingSaga(trackerCB)
+	saga := createBlockProcessingSaga(trackerCB, trackerClient, analyticsClient)
 	log.Printf("Created saga: %s", saga.Name())
 
 	// Save saga to repository
 	sagaLog := &repository.SagaLog{
-		SagaID:    "saga-1",
+		SagaID:    fmt.Sprintf("saga-%d", time.Now().Unix()),
 		SagaName:  saga.Name(),
 		State:     "pending",
 		StartedAt: time.Now(),
 	}
 	sagaRepo.Save(sagaLog)
 
-	// Explicitly execute the saga
+	// Execute the saga
 	go func() {
 		log.Println("Executing saga...")
 		if err := saga.Execute(ctx); err != nil {
@@ -75,75 +103,64 @@ func main() {
 	log.Println("Saga orchestrator stopped")
 }
 
-// createBlockProcessingSaga creates a saga for processing a block.
-func createBlockProcessingSaga(trackerCB *circuitbreaker.CircuitBreaker) *orchestrator.Saga {
-	saga := orchestrator.New("block-processing")
+func dialService(url string, cfg *config.Config) (*grpc.ClientConn, error) {
+	opts := []grpc.DialOption{
+		grpc.WithDefaultCallOptions(grpc.MaxCallRecvMsgSize(100 * 1024 * 1024)),
+	}
 
+	if cfg.TLSCert != "" && cfg.TLSKey != "" && cfg.TLSCA != "" {
+		creds, err := auth.LoadClientCredentials(cfg.TLSCert, cfg.TLSKey, cfg.TLSCA)
+		if err != nil {
+			return nil, err
+		}
+		opts = append(opts, grpc.WithTransportCredentials(creds))
+		log.Printf("mTLS enabled for connection to %s", url)
+	} else {
+		opts = append(opts, grpc.WithInsecure())
+		log.Printf("WARNING: insecure connection to %s", url)
+	}
+
+	return grpc.Dial(url, opts...)
+}
+
+func createBlockProcessingSaga(
+	trackerCB *circuitbreaker.CircuitBreaker,
+	trackerClient trackerv1.TrackerServiceClient,
+	analyticsClient analyticsv1.AnalyticsServiceClient,
+) *orchestrator.Saga {
+	saga := orchestrator.New("pool-health-check")
+
+	// Step 1: Check tracker health
 	saga.AddStep(orchestrator.Step{
-		Name:       "fetch-logs",
+		Name:       "check-tracker-checkpoints",
 		MaxRetries: 3,
 		Execute: func(ctx context.Context) error {
 			_, err := trackerCB.Execute(func() (interface{}, error) {
-				// Simulated: fetch logs from Ethereum
-				log.Println("Fetching logs from Ethereum...")
-				return nil, nil
+				return trackerClient.GetCheckpoints(ctx, &trackerv1.GetCheckpointsRequest{})
 			})
 			return err
 		},
 		Compensate: func(ctx context.Context) error {
-			log.Println("Marking block as failed for retry...")
+			log.Println("Saga: tracker health check failed")
 			return nil
 		},
 	})
 
+	// Step 2: Validate analytics
 	saga.AddStep(orchestrator.Step{
-		Name:       "decode-events",
+		Name:       "validate-analytics",
 		MaxRetries: 1,
 		Execute: func(ctx context.Context) error {
-			log.Println("Decoding events...")
-			return nil
+			// Just a ping-like call to ensure analytics can talk to tracker
+			// Using a random pool address for health check
+			_, err := analyticsClient.GetPoolStats(ctx, &analyticsv1.PoolStatsRequest{
+				PoolAddress: "0x8ad599c3A0ff1De082011EFDDc58f1908eb6e6D8", // USDC/ETH
+				TimeRange:   analyticsv1.TimeRange_TIME_RANGE_1H,
+			})
+			return err
 		},
 		Compensate: func(ctx context.Context) error {
-			log.Println("Logging decode error...")
-			return nil
-		},
-	})
-
-	saga.AddStep(orchestrator.Step{
-		Name:       "persist-events",
-		MaxRetries: 2,
-		Execute: func(ctx context.Context) error {
-			log.Println("Persisting events to database...")
-			return nil
-		},
-		Compensate: func(ctx context.Context) error {
-			log.Println("Rolling back database transaction...")
-			return nil
-		},
-	})
-
-	saga.AddStep(orchestrator.Step{
-		Name:       "update-checkpoint",
-		MaxRetries: 2,
-		Execute: func(ctx context.Context) error {
-			log.Println("Updating checkpoint...")
-			return nil
-		},
-		Compensate: func(ctx context.Context) error {
-			log.Println("Reverting checkpoint...")
-			return nil
-		},
-	})
-
-	saga.AddStep(orchestrator.Step{
-		Name:       "notify-analytics",
-		MaxRetries: 3,
-		Execute: func(ctx context.Context) error {
-			log.Println("Notifying analytics service...")
-			return nil
-		},
-		Compensate: func(ctx context.Context) error {
-			log.Println("Queuing notification for retry...")
+			log.Println("Saga: analytics validation failed")
 			return nil
 		},
 	})
