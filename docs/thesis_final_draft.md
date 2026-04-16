@@ -32,7 +32,7 @@ Os testes realizados no ambiente de desenvolvimento SagaIndexer confirmaram a vi
 
 Os experimentos demonstraram que a escolha do gRPC como protocolo de transporte é crítica para sistemas de monitoramento em tempo real. Além da velocidade de desserialização superior, a estabilidade do Protocol Buffers minimiza os *jitters* de latência comuns no processamento de strings em JSON, conforme ilustrado na distribuição estatística da Figura 1.
 
-![Distribuição de Latência](file:///home/chico/sagaindexer/docs/05_tail_latency.png)
+![Distribuição de Latência](./visualizations/05_tail_latency.png)
 *Figura 1: Distribuição estatística de latência (Violin Plot) e análise de Tail Latency (P99).*
 
 A redução no tamanho do payload foi de aproximadamente **53,2%**, impactando diretamente a taxa de transferência total do sistema. Em testes de ponta-a-ponta (E2E), o gRPC alcançou uma vazão de **3.010 req/s**, contra **1.485 req/s** do modelo tradicional JSON/HTTP, representando um ganho de **2,02x na vazão total** em ambiente multi-core.
@@ -52,7 +52,7 @@ A Tabela 1 sintetiza as medições empíricas obtidas no ambiente XeonIndexer:
 
 Uma das maiores contribuições deste trabalho reside na otimização da recuperação de metadados da blockchain. A implementação de um cache em memória LRU-style para timestamps de blocos eliminou a necessidade de chamadas RPC redundantes para o nó Ethereum, com impacto proporcional ao volume de dados processado (Figura 2).
 
-![Impacto do Cache Avançado](file:///home/chico/sagaindexer/docs/03_cache_impact_advanced.png)
+![Impacto do Cache Avançado](./03_cache_impact_advanced.png)
 *Figura 2: Impacto do cache de metadados em diferentes cenários de carga.*
 
 A latência média para obter o timestamp de um bloco caiu de **10,1 ms** (chamada remota) para apenas **482 ns** (acesso em memória), um ganho de performance de **21.000x**. Esta otimização é fundamental para o processamento de blocos de alta densidade de eventos, como ocorre em pools de alta liquidez.
@@ -61,7 +61,7 @@ A latência média para obter o timestamp de um bloco caiu de **10,1 ms** (chama
 
 A adoção de princípios de **Zero Trust** foi validada através da medição da sobrecarga introduzida pelo mTLS. A segurança adicional exigiu apenas **8,4%** de latência extra por requisição em hardware Xeon (Figura 3).
 
-![Trade-off de Performance](file:///home/chico/sagaindexer/docs/visualizations/03_latencia_vs_memoria.png)
+![Trade-off de Performance](./visualizations/03_latencia_vs_memoria.png)
 *Figura 3: Trade-off real entre latência e alocação de memória sob segurança mTLS.*
 
 Este resultado desmitifica a ideia de que sistemas de alta performance Web3 devem abdicar de segurança interna para manter a baixa latência, provando que o mTLS é perfeitamente viável em microserviços DeFi.
@@ -70,12 +70,12 @@ Este resultado desmitifica a ideia de que sistemas de alta performance Web3 deve
 
 O sistema de indexação foi testado com um pool de trabalhadores (workers) paralelos. A arquitetura demonstrou escalabilidade vertical linear durante a indexação de históricos da blockchain (backfill), conforme demonstrado na Figura 4.
 
-![Escalabilidade do Sistema](file:///home/chico/sagaindexer/docs/visualizations/04_vazao_real.png)
+![Escalabilidade do Sistema](./visualizations/04_vazao_real.png)
 *Figura 4: Escalabilidade de vazão (RPS) medida no hardware de 28 cores.*
 
 A Figura 5 detalha a curva de escalabilidade vertical real obtida no ambiente Xeon, comparando o desempenho medido com a escalabilidade linear teórica.
 
-![Escalabilidade Xeon Real](file:///home/chico/sagaindexer/docs/04a_throughput_scalability_xeon_v2.png)
+![Escalabilidade Xeon Real](./04a_throughput_scalability_xeon_v2.png)
 *Figura 5: Curva de escalabilidade vertical medida em hardware Intel Xeon (28 Cores).*
 
 ### 4.5 Limitações e Desafios Operacionais
