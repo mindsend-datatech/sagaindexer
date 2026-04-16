@@ -1,0 +1,192 @@
+goos: linux
+goarch: amd64
+pkg: sagaindexer/benchmark
+cpu: AMD Ryzen 7 7700X 8-Core Processor             
+BenchmarkGRPC_TWAP-16                 	      50	     44281 ns/op	   12751 B/op	     163 allocs/op
+BenchmarkGRPC_TWAP-16                 	      50	     41770 ns/op	   12794 B/op	     163 allocs/op
+BenchmarkGRPC_TWAP-16                 	      50	     42584 ns/op	   12761 B/op	     163 allocs/op
+BenchmarkGRPC_TWAP-16                 	      50	     41402 ns/op	   12785 B/op	     163 allocs/op
+BenchmarkGRPC_TWAP-16                 	      50	     44095 ns/op	   12818 B/op	     163 allocs/op
+BenchmarkGRPC_TWAP-16                 	      50	     41506 ns/op	   12788 B/op	     163 allocs/op
+BenchmarkGRPC_TWAP-16                 	      50	     44719 ns/op	   12773 B/op	     163 allocs/op
+BenchmarkGRPC_TWAP-16                 	      50	     46691 ns/op	   12701 B/op	     162 allocs/op
+BenchmarkGRPC_TWAP-16                 	      50	     43493 ns/op	   12736 B/op	     162 allocs/op
+BenchmarkGRPC_TWAP-16                 	      50	     43036 ns/op	   12728 B/op	     163 allocs/op
+BenchmarkJSON_TWAP-16                 	      50	     37586 ns/op	   13211 B/op	     108 allocs/op
+BenchmarkJSON_TWAP-16                 	      50	     34707 ns/op	   13713 B/op	     108 allocs/op
+BenchmarkJSON_TWAP-16                 	      50	     35761 ns/op	   13035 B/op	     108 allocs/op
+BenchmarkJSON_TWAP-16                 	      50	     35881 ns/op	   12105 B/op	     108 allocs/op
+BenchmarkJSON_TWAP-16                 	      50	     36708 ns/op	   12544 B/op	     108 allocs/op
+BenchmarkJSON_TWAP-16                 	      50	     33911 ns/op	   12357 B/op	     108 allocs/op
+BenchmarkJSON_TWAP-16                 	      50	     34184 ns/op	   12328 B/op	     108 allocs/op
+BenchmarkJSON_TWAP-16                 	      50	     37955 ns/op	   12764 B/op	     108 allocs/op
+BenchmarkJSON_TWAP-16                 	      50	     37335 ns/op	   13685 B/op	     108 allocs/op
+BenchmarkJSON_TWAP-16                 	      50	     34273 ns/op	   13003 B/op	     108 allocs/op
+BenchmarkPayloadSize_Protobuf-16      	      50	       401.8 ns/op	       132.0 bytes	     146 B/op	       1 allocs/op
+BenchmarkPayloadSize_Protobuf-16      	      50	       293.8 ns/op	       132.0 bytes	     146 B/op	       1 allocs/op
+BenchmarkPayloadSize_Protobuf-16      	      50	       250.8 ns/op	       132.0 bytes	     146 B/op	       1 allocs/op
+BenchmarkPayloadSize_Protobuf-16      	      50	       236.6 ns/op	       132.0 bytes	     146 B/op	       1 allocs/op
+BenchmarkPayloadSize_Protobuf-16      	      50	       226.4 ns/op	       132.0 bytes	     146 B/op	       1 allocs/op
+BenchmarkPayloadSize_Protobuf-16      	      50	       254.6 ns/op	       132.0 bytes	     146 B/op	       1 allocs/op
+BenchmarkPayloadSize_Protobuf-16      	      50	       267.0 ns/op	       132.0 bytes	     146 B/op	       1 allocs/op
+BenchmarkPayloadSize_Protobuf-16      	      50	       239.6 ns/op	       132.0 bytes	     146 B/op	       1 allocs/op
+BenchmarkPayloadSize_Protobuf-16      	      50	       238.2 ns/op	       132.0 bytes	     146 B/op	       1 allocs/op
+BenchmarkPayloadSize_Protobuf-16      	      50	       266.2 ns/op	       132.0 bytes	     146 B/op	       1 allocs/op
+BenchmarkPayloadSize_JSON-16          	      50	       449.4 ns/op	       282.0 bytes	     362 B/op	       1 allocs/op
+BenchmarkPayloadSize_JSON-16          	      50	       415.8 ns/op	       282.0 bytes	     340 B/op	       1 allocs/op
+BenchmarkPayloadSize_JSON-16          	      50	       453.6 ns/op	       282.0 bytes	     362 B/op	       1 allocs/op
+BenchmarkPayloadSize_JSON-16          	      50	       430.4 ns/op	       282.0 bytes	     362 B/op	       1 allocs/op
+BenchmarkPayloadSize_JSON-16          	      50	       427.4 ns/op	       282.0 bytes	     362 B/op	       1 allocs/op
+BenchmarkPayloadSize_JSON-16          	      50	       421.4 ns/op	       282.0 bytes	     362 B/op	       1 allocs/op
+BenchmarkPayloadSize_JSON-16          	      50	       407.4 ns/op	       282.0 bytes	     340 B/op	       1 allocs/op
+BenchmarkPayloadSize_JSON-16          	      50	       447.8 ns/op	       282.0 bytes	     362 B/op	       1 allocs/op
+BenchmarkPayloadSize_JSON-16          	      50	       410.0 ns/op	       282.0 bytes	     362 B/op	       1 allocs/op
+BenchmarkPayloadSize_JSON-16          	      50	       375.6 ns/op	       282.0 bytes	     340 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	      50	       232.2 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	      50	       189.4 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	      50	       195.6 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	      50	       187.8 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	      50	       200.8 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	      50	       188.0 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	      50	       191.6 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	      50	       188.6 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	      50	       189.6 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	      50	       185.6 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	      50	       378.0 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	      50	       315.4 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	      50	       372.4 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	      50	       349.6 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	      50	       313.8 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	      50	       356.6 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	      50	       321.6 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	      50	       304.8 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	      50	       333.0 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	      50	       351.8 ns/op	     296 B/op	       6 allocs/op
+BenchmarkGRPC_Concurrency-16                       	      50	     18459 ns/op	   13410 B/op	     156 allocs/op
+BenchmarkGRPC_Concurrency-16                       	      50	     17297 ns/op	   13196 B/op	     156 allocs/op
+BenchmarkGRPC_Concurrency-16                       	      50	     15132 ns/op	   12894 B/op	     155 allocs/op
+BenchmarkGRPC_Concurrency-16                       	      50	     13542 ns/op	   12861 B/op	     154 allocs/op
+BenchmarkGRPC_Concurrency-16                       	      50	     15168 ns/op	   12818 B/op	     155 allocs/op
+BenchmarkGRPC_Concurrency-16                       	      50	     15713 ns/op	   12931 B/op	     154 allocs/op
+BenchmarkGRPC_Concurrency-16                       	      50	     14932 ns/op	   13132 B/op	     155 allocs/op
+BenchmarkGRPC_Concurrency-16                       	      50	     16942 ns/op	   13115 B/op	     155 allocs/op
+BenchmarkGRPC_Concurrency-16                       	      50	     15222 ns/op	   12736 B/op	     154 allocs/op
+BenchmarkGRPC_Concurrency-16                       	      50	     17747 ns/op	   12858 B/op	     155 allocs/op
+BenchmarkJSON_Concurrency-16                       	      50	     37070 ns/op	   42252 B/op	     125 allocs/op
+BenchmarkJSON_Concurrency-16                       	      50	     38393 ns/op	   43568 B/op	     130 allocs/op
+BenchmarkJSON_Concurrency-16                       	      50	     30301 ns/op	   41827 B/op	     127 allocs/op
+BenchmarkJSON_Concurrency-16                       	      50	     32979 ns/op	   35783 B/op	     124 allocs/op
+BenchmarkJSON_Concurrency-16                       	      50	     38286 ns/op	   46053 B/op	     133 allocs/op
+BenchmarkJSON_Concurrency-16                       	      50	     29869 ns/op	   40128 B/op	     128 allocs/op
+BenchmarkJSON_Concurrency-16                       	      50	     35690 ns/op	   41834 B/op	     127 allocs/op
+BenchmarkJSON_Concurrency-16                       	      50	     32384 ns/op	   37998 B/op	     128 allocs/op
+BenchmarkJSON_Concurrency-16                       	      50	     42222 ns/op	   41243 B/op	     129 allocs/op
+BenchmarkJSON_Concurrency-16                       	      50	     38202 ns/op	   43482 B/op	     133 allocs/op
+BenchmarkBatchSize/Size-1-16                       	      50	       200.2 ns/op	      58 B/op	       1 allocs/op
+BenchmarkBatchSize/Size-1-16                       	      50	       212.2 ns/op	      58 B/op	       1 allocs/op
+BenchmarkBatchSize/Size-1-16                       	      50	       136.8 ns/op	      58 B/op	       1 allocs/op
+BenchmarkBatchSize/Size-1-16                       	      50	       120.8 ns/op	      58 B/op	       1 allocs/op
+BenchmarkBatchSize/Size-1-16                       	      50	       122.2 ns/op	      58 B/op	       1 allocs/op
+BenchmarkBatchSize/Size-1-16                       	      50	       104.8 ns/op	      58 B/op	       1 allocs/op
+BenchmarkBatchSize/Size-1-16                       	      50	       127.8 ns/op	      54 B/op	       1 allocs/op
+BenchmarkBatchSize/Size-1-16                       	      50	       120.6 ns/op	      58 B/op	       1 allocs/op
+BenchmarkBatchSize/Size-1-16                       	      50	       119.4 ns/op	      58 B/op	       1 allocs/op
+BenchmarkBatchSize/Size-1-16                       	      50	       187.4 ns/op	      54 B/op	       1 allocs/op
+BenchmarkBatchSize/Size-10-16                      	      50	       489.2 ns/op	     130 B/op	      10 allocs/op
+BenchmarkBatchSize/Size-10-16                      	      50	       479.6 ns/op	     130 B/op	      10 allocs/op
+BenchmarkBatchSize/Size-10-16                      	      50	       513.4 ns/op	     130 B/op	      10 allocs/op
+BenchmarkBatchSize/Size-10-16                      	      50	       509.2 ns/op	     130 B/op	      10 allocs/op
+BenchmarkBatchSize/Size-10-16                      	      50	       486.8 ns/op	     130 B/op	      10 allocs/op
+BenchmarkBatchSize/Size-10-16                      	      50	       481.6 ns/op	     130 B/op	      10 allocs/op
+BenchmarkBatchSize/Size-10-16                      	      50	       559.2 ns/op	     130 B/op	      10 allocs/op
+BenchmarkBatchSize/Size-10-16                      	      50	       485.2 ns/op	     130 B/op	      10 allocs/op
+BenchmarkBatchSize/Size-10-16                      	      50	       470.6 ns/op	     126 B/op	      10 allocs/op
+BenchmarkBatchSize/Size-10-16                      	      50	       696.6 ns/op	     130 B/op	      10 allocs/op
+BenchmarkBatchSize/Size-50-16                      	      50	      2105 ns/op	     450 B/op	      50 allocs/op
+BenchmarkBatchSize/Size-50-16                      	      50	      2135 ns/op	     450 B/op	      50 allocs/op
+BenchmarkBatchSize/Size-50-16                      	      50	      3602 ns/op	     450 B/op	      50 allocs/op
+BenchmarkBatchSize/Size-50-16                      	      50	      2938 ns/op	     450 B/op	      50 allocs/op
+BenchmarkBatchSize/Size-50-16                      	      50	      2138 ns/op	     450 B/op	      50 allocs/op
+BenchmarkBatchSize/Size-50-16                      	      50	      3007 ns/op	     450 B/op	      50 allocs/op
+BenchmarkBatchSize/Size-50-16                      	      50	      2139 ns/op	     446 B/op	      50 allocs/op
+BenchmarkBatchSize/Size-50-16                      	      50	      2548 ns/op	     450 B/op	      50 allocs/op
+BenchmarkBatchSize/Size-50-16                      	      50	      2128 ns/op	     446 B/op	      50 allocs/op
+BenchmarkBatchSize/Size-50-16                      	      50	      2247 ns/op	     450 B/op	      50 allocs/op
+BenchmarkBatchSize/Size-100-16                     	      50	      4175 ns/op	     850 B/op	     100 allocs/op
+BenchmarkBatchSize/Size-100-16                     	      50	      4192 ns/op	     850 B/op	     100 allocs/op
+BenchmarkBatchSize/Size-100-16                     	      50	      4187 ns/op	     850 B/op	     100 allocs/op
+BenchmarkBatchSize/Size-100-16                     	      50	      4148 ns/op	     850 B/op	     100 allocs/op
+BenchmarkBatchSize/Size-100-16                     	      50	      4181 ns/op	     850 B/op	     100 allocs/op
+BenchmarkBatchSize/Size-100-16                     	      50	      4184 ns/op	     850 B/op	     100 allocs/op
+BenchmarkBatchSize/Size-100-16                     	      50	      4329 ns/op	     850 B/op	     100 allocs/op
+BenchmarkBatchSize/Size-100-16                     	      50	      4161 ns/op	     850 B/op	     100 allocs/op
+BenchmarkBatchSize/Size-100-16                     	      50	      4186 ns/op	     846 B/op	     100 allocs/op
+BenchmarkBatchSize/Size-100-16                     	      50	      4177 ns/op	     846 B/op	     100 allocs/op
+BenchmarkBatchSize/Size-500-16                     	      50	     24102 ns/op	    9198 B/op	     744 allocs/op
+BenchmarkBatchSize/Size-500-16                     	      50	     30703 ns/op	    9203 B/op	     744 allocs/op
+BenchmarkBatchSize/Size-500-16                     	      50	     29874 ns/op	    9203 B/op	     744 allocs/op
+BenchmarkBatchSize/Size-500-16                     	      50	     24348 ns/op	    9203 B/op	     744 allocs/op
+BenchmarkBatchSize/Size-500-16                     	      50	     23246 ns/op	    9203 B/op	     744 allocs/op
+BenchmarkBatchSize/Size-500-16                     	      50	     26917 ns/op	    9203 B/op	     744 allocs/op
+BenchmarkBatchSize/Size-500-16                     	      50	     22950 ns/op	    9203 B/op	     744 allocs/op
+BenchmarkBatchSize/Size-500-16                     	      50	     22983 ns/op	    9203 B/op	     744 allocs/op
+BenchmarkBatchSize/Size-500-16                     	      50	     23959 ns/op	    9203 B/op	     744 allocs/op
+BenchmarkBatchSize/Size-500-16                     	      50	     22851 ns/op	    9203 B/op	     744 allocs/op
+BenchmarkBatchSize/Size-1000-16                    	      50	     49390 ns/op	   21203 B/op	    1744 allocs/op
+BenchmarkBatchSize/Size-1000-16                    	      50	     47167 ns/op	   21198 B/op	    1744 allocs/op
+BenchmarkBatchSize/Size-1000-16                    	      50	     53530 ns/op	   21203 B/op	    1744 allocs/op
+BenchmarkBatchSize/Size-1000-16                    	      50	     47673 ns/op	   21203 B/op	    1744 allocs/op
+BenchmarkBatchSize/Size-1000-16                    	      50	     48412 ns/op	   21198 B/op	    1744 allocs/op
+BenchmarkBatchSize/Size-1000-16                    	      50	     49065 ns/op	   21203 B/op	    1744 allocs/op
+BenchmarkBatchSize/Size-1000-16                    	      50	     49115 ns/op	   21203 B/op	    1744 allocs/op
+BenchmarkBatchSize/Size-1000-16                    	      50	     48033 ns/op	   21203 B/op	    1744 allocs/op
+BenchmarkBatchSize/Size-1000-16                    	      50	     48995 ns/op	   21203 B/op	    1744 allocs/op
+BenchmarkBatchSize/Size-1000-16                    	      50	     52918 ns/op	   21203 B/op	    1744 allocs/op
+PASS
+ok  	sagaindexer/benchmark	0.187s
+goos: linux
+goarch: amd64
+pkg: sagaindexer/benchmark
+cpu: AMD Ryzen 7 7700X 8-Core Processor             
+BenchmarkSerialization_Protobuf/Marshal-16         	 3348194	       177.4 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3311841	       180.2 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3338073	       175.1 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3282546	       175.0 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3263227	       181.0 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3428841	       178.0 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3379617	       177.3 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3399447	       177.5 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3347275	       176.8 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3413390	       178.6 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3374059	       179.4 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3455995	       179.1 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3238976	       178.2 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3351981	       177.9 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3414144	       174.4 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3417504	       177.0 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3326607	       179.7 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3355285	       177.5 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3372320	       178.2 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3351362	       175.5 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2401213	       249.4 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2410466	       254.4 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2401104	       253.2 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2311069	       250.4 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2363361	       253.4 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2341806	       254.5 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2338348	       253.0 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2354450	       265.9 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2322414	       269.9 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2299920	       253.5 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2359594	       255.0 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2348731	       252.0 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2350388	       252.1 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2348452	       258.9 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2406031	       251.3 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2310732	       259.2 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2277426	       254.4 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2384354	       280.5 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2231014	       262.9 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2330042	       266.0 ns/op	     296 B/op	       6 allocs/op
+PASS
+ok  	sagaindexer/benchmark	32.858s

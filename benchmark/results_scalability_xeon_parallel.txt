@@ -1,0 +1,10 @@
+goos: linux
+goarch: amd64
+pkg: sagaindexer/benchmark
+cpu: Intel(R) Xeon(R) CPU E5-2680 v4 @ 2.40GHz
+BenchmarkE2E_Parallel_GRPC       	   58969	     88028 ns/op
+BenchmarkE2E_Parallel_GRPC-4     	   65073	     97787 ns/op
+BenchmarkE2E_Parallel_GRPC-12    	  109926	     53888 ns/op
+BenchmarkE2E_Parallel_GRPC-28    	  120716	     55227 ns/op
+PASS
+ok  	sagaindexer/benchmark	27.203s

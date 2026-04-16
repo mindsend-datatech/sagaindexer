@@ -1,0 +1,246 @@
+goos: linux
+goarch: amd64
+pkg: sagaindexer/benchmark
+cpu: AMD Ryzen 7 7700X 8-Core Processor             
+BenchmarkGRPC_TWAP-16                 	     100	     36916 ns/op
+BenchmarkGRPC_TWAP-16                 	     100	     40382 ns/op
+BenchmarkGRPC_TWAP-16                 	     100	     41843 ns/op
+BenchmarkGRPC_TWAP-16                 	     100	     41514 ns/op
+BenchmarkGRPC_TWAP-16                 	     100	     39511 ns/op
+BenchmarkGRPC_TWAP-16                 	     100	     39805 ns/op
+BenchmarkGRPC_TWAP-16                 	     100	     38243 ns/op
+BenchmarkGRPC_TWAP-16                 	     100	     40839 ns/op
+BenchmarkGRPC_TWAP-16                 	     100	     43865 ns/op
+BenchmarkGRPC_TWAP-16                 	     100	     39532 ns/op
+BenchmarkGRPC_TWAP-16                 	     100	     40563 ns/op
+BenchmarkGRPC_TWAP-16                 	     100	     39668 ns/op
+BenchmarkGRPC_TWAP-16                 	     100	     38217 ns/op
+BenchmarkGRPC_TWAP-16                 	     100	     40258 ns/op
+BenchmarkGRPC_TWAP-16                 	     100	     40512 ns/op
+BenchmarkGRPC_TWAP-16                 	     100	     39359 ns/op
+BenchmarkGRPC_TWAP-16                 	     100	     36727 ns/op
+BenchmarkGRPC_TWAP-16                 	     100	     41002 ns/op
+BenchmarkGRPC_TWAP-16                 	     100	     37405 ns/op
+BenchmarkGRPC_TWAP-16                 	     100	     38721 ns/op
+BenchmarkGRPC_TWAP-16                 	     100	     39262 ns/op
+BenchmarkGRPC_TWAP-16                 	     100	     39777 ns/op
+BenchmarkGRPC_TWAP-16                 	     100	     38320 ns/op
+BenchmarkGRPC_TWAP-16                 	     100	     39360 ns/op
+BenchmarkGRPC_TWAP-16                 	     100	     41981 ns/op
+BenchmarkGRPC_TWAP-16                 	     100	     37076 ns/op
+BenchmarkGRPC_TWAP-16                 	     100	     43945 ns/op
+BenchmarkGRPC_TWAP-16                 	     100	     37554 ns/op
+BenchmarkGRPC_TWAP-16                 	     100	     41107 ns/op
+BenchmarkGRPC_TWAP-16                 	     100	     39219 ns/op
+BenchmarkJSON_TWAP-16                 	     100	     32946 ns/op
+BenchmarkJSON_TWAP-16                 	     100	     32645 ns/op
+BenchmarkJSON_TWAP-16                 	     100	     36151 ns/op
+BenchmarkJSON_TWAP-16                 	     100	     34005 ns/op
+BenchmarkJSON_TWAP-16                 	     100	     38677 ns/op
+BenchmarkJSON_TWAP-16                 	     100	     31184 ns/op
+BenchmarkJSON_TWAP-16                 	     100	     31636 ns/op
+BenchmarkJSON_TWAP-16                 	     100	     35395 ns/op
+BenchmarkJSON_TWAP-16                 	     100	     36432 ns/op
+BenchmarkJSON_TWAP-16                 	     100	     35283 ns/op
+BenchmarkJSON_TWAP-16                 	     100	     33964 ns/op
+BenchmarkJSON_TWAP-16                 	     100	     33729 ns/op
+BenchmarkJSON_TWAP-16                 	     100	     32382 ns/op
+BenchmarkJSON_TWAP-16                 	     100	     33011 ns/op
+BenchmarkJSON_TWAP-16                 	     100	     34213 ns/op
+BenchmarkJSON_TWAP-16                 	     100	     31361 ns/op
+BenchmarkJSON_TWAP-16                 	     100	     36800 ns/op
+BenchmarkJSON_TWAP-16                 	     100	     35947 ns/op
+BenchmarkJSON_TWAP-16                 	     100	     34404 ns/op
+BenchmarkJSON_TWAP-16                 	     100	     34867 ns/op
+BenchmarkJSON_TWAP-16                 	     100	     35308 ns/op
+BenchmarkJSON_TWAP-16                 	     100	     32487 ns/op
+BenchmarkJSON_TWAP-16                 	     100	     32770 ns/op
+BenchmarkJSON_TWAP-16                 	     100	     31832 ns/op
+BenchmarkJSON_TWAP-16                 	     100	     34875 ns/op
+BenchmarkJSON_TWAP-16                 	     100	     33226 ns/op
+BenchmarkJSON_TWAP-16                 	     100	     30524 ns/op
+BenchmarkJSON_TWAP-16                 	     100	     39868 ns/op
+BenchmarkJSON_TWAP-16                 	     100	     42380 ns/op
+BenchmarkJSON_TWAP-16                 	     100	     31875 ns/op
+BenchmarkPayloadSize_Protobuf-16      	     100	       209.1 ns/op	       132.0 bytes
+BenchmarkPayloadSize_Protobuf-16      	     100	       214.5 ns/op	       132.0 bytes
+BenchmarkPayloadSize_Protobuf-16      	     100	       308.8 ns/op	       132.0 bytes
+BenchmarkPayloadSize_Protobuf-16      	     100	       238.7 ns/op	       132.0 bytes
+BenchmarkPayloadSize_Protobuf-16      	     100	       175.0 ns/op	       132.0 bytes
+BenchmarkPayloadSize_Protobuf-16      	     100	       222.1 ns/op	       132.0 bytes
+BenchmarkPayloadSize_Protobuf-16      	     100	       179.0 ns/op	       132.0 bytes
+BenchmarkPayloadSize_Protobuf-16      	     100	       182.2 ns/op	       132.0 bytes
+BenchmarkPayloadSize_Protobuf-16      	     100	       202.9 ns/op	       132.0 bytes
+BenchmarkPayloadSize_Protobuf-16      	     100	       202.5 ns/op	       132.0 bytes
+BenchmarkPayloadSize_Protobuf-16      	     100	       173.2 ns/op	       132.0 bytes
+BenchmarkPayloadSize_Protobuf-16      	     100	       220.3 ns/op	       132.0 bytes
+BenchmarkPayloadSize_Protobuf-16      	     100	       229.7 ns/op	       132.0 bytes
+BenchmarkPayloadSize_Protobuf-16      	     100	       325.7 ns/op	       132.0 bytes
+BenchmarkPayloadSize_Protobuf-16      	     100	       205.3 ns/op	       132.0 bytes
+BenchmarkPayloadSize_Protobuf-16      	     100	       213.8 ns/op	       132.0 bytes
+BenchmarkPayloadSize_Protobuf-16      	     100	       187.9 ns/op	       132.0 bytes
+BenchmarkPayloadSize_Protobuf-16      	     100	       173.6 ns/op	       132.0 bytes
+BenchmarkPayloadSize_Protobuf-16      	     100	       221.8 ns/op	       132.0 bytes
+BenchmarkPayloadSize_Protobuf-16      	     100	       178.0 ns/op	       132.0 bytes
+BenchmarkPayloadSize_Protobuf-16      	     100	       209.5 ns/op	       132.0 bytes
+BenchmarkPayloadSize_Protobuf-16      	     100	       179.6 ns/op	       132.0 bytes
+BenchmarkPayloadSize_Protobuf-16      	     100	       182.6 ns/op	       132.0 bytes
+BenchmarkPayloadSize_Protobuf-16      	     100	       172.5 ns/op	       132.0 bytes
+BenchmarkPayloadSize_Protobuf-16      	     100	       233.0 ns/op	       132.0 bytes
+BenchmarkPayloadSize_Protobuf-16      	     100	       213.4 ns/op	       132.0 bytes
+BenchmarkPayloadSize_Protobuf-16      	     100	       176.4 ns/op	       132.0 bytes
+BenchmarkPayloadSize_Protobuf-16      	     100	       180.7 ns/op	       132.0 bytes
+BenchmarkPayloadSize_Protobuf-16      	     100	       219.3 ns/op	       132.0 bytes
+BenchmarkPayloadSize_Protobuf-16      	     100	       178.2 ns/op	       132.0 bytes
+BenchmarkPayloadSize_JSON-16          	     100	       434.5 ns/op	       282.0 bytes
+BenchmarkPayloadSize_JSON-16          	     100	       398.1 ns/op	       282.0 bytes
+BenchmarkPayloadSize_JSON-16          	     100	       370.9 ns/op	       282.0 bytes
+BenchmarkPayloadSize_JSON-16          	     100	       311.2 ns/op	       282.0 bytes
+BenchmarkPayloadSize_JSON-16          	     100	       422.2 ns/op	       282.0 bytes
+BenchmarkPayloadSize_JSON-16          	     100	       471.2 ns/op	       282.0 bytes
+BenchmarkPayloadSize_JSON-16          	     100	       338.7 ns/op	       282.0 bytes
+BenchmarkPayloadSize_JSON-16          	     100	       313.3 ns/op	       282.0 bytes
+BenchmarkPayloadSize_JSON-16          	     100	       380.4 ns/op	       282.0 bytes
+BenchmarkPayloadSize_JSON-16          	     100	       392.2 ns/op	       282.0 bytes
+BenchmarkPayloadSize_JSON-16          	     100	       315.2 ns/op	       282.0 bytes
+BenchmarkPayloadSize_JSON-16          	     100	       346.6 ns/op	       282.0 bytes
+BenchmarkPayloadSize_JSON-16          	     100	       314.7 ns/op	       282.0 bytes
+BenchmarkPayloadSize_JSON-16          	     100	       313.6 ns/op	       282.0 bytes
+BenchmarkPayloadSize_JSON-16          	     100	       351.2 ns/op	       282.0 bytes
+BenchmarkPayloadSize_JSON-16          	     100	       302.3 ns/op	       282.0 bytes
+BenchmarkPayloadSize_JSON-16          	     100	       314.1 ns/op	       282.0 bytes
+BenchmarkPayloadSize_JSON-16          	     100	       309.4 ns/op	       282.0 bytes
+BenchmarkPayloadSize_JSON-16          	     100	       308.7 ns/op	       282.0 bytes
+BenchmarkPayloadSize_JSON-16          	     100	       308.0 ns/op	       282.0 bytes
+BenchmarkPayloadSize_JSON-16          	     100	       368.9 ns/op	       282.0 bytes
+BenchmarkPayloadSize_JSON-16          	     100	       419.8 ns/op	       282.0 bytes
+BenchmarkPayloadSize_JSON-16          	     100	       312.2 ns/op	       282.0 bytes
+BenchmarkPayloadSize_JSON-16          	     100	       313.3 ns/op	       282.0 bytes
+BenchmarkPayloadSize_JSON-16          	     100	       334.6 ns/op	       282.0 bytes
+BenchmarkPayloadSize_JSON-16          	     100	       309.2 ns/op	       282.0 bytes
+BenchmarkPayloadSize_JSON-16          	     100	       313.3 ns/op	       282.0 bytes
+BenchmarkPayloadSize_JSON-16          	     100	       337.0 ns/op	       282.0 bytes
+BenchmarkPayloadSize_JSON-16          	     100	       306.0 ns/op	       282.0 bytes
+BenchmarkPayloadSize_JSON-16          	     100	       305.7 ns/op	       282.0 bytes
+BenchmarkSerialization_Protobuf/Marshal-16         	     100	       185.4 ns/op
+BenchmarkSerialization_Protobuf/Marshal-16         	     100	       264.1 ns/op
+BenchmarkSerialization_Protobuf/Marshal-16         	     100	       203.8 ns/op
+BenchmarkSerialization_Protobuf/Marshal-16         	     100	       181.3 ns/op
+BenchmarkSerialization_Protobuf/Marshal-16         	     100	       171.4 ns/op
+BenchmarkSerialization_Protobuf/Marshal-16         	     100	       291.1 ns/op
+BenchmarkSerialization_Protobuf/Marshal-16         	     100	       197.0 ns/op
+BenchmarkSerialization_Protobuf/Marshal-16         	     100	       179.7 ns/op
+BenchmarkSerialization_Protobuf/Marshal-16         	     100	       183.1 ns/op
+BenchmarkSerialization_Protobuf/Marshal-16         	     100	       222.5 ns/op
+BenchmarkSerialization_Protobuf/Marshal-16         	     100	       204.2 ns/op
+BenchmarkSerialization_Protobuf/Marshal-16         	     100	       196.9 ns/op
+BenchmarkSerialization_Protobuf/Marshal-16         	     100	       201.9 ns/op
+BenchmarkSerialization_Protobuf/Marshal-16         	     100	       349.4 ns/op
+BenchmarkSerialization_Protobuf/Marshal-16         	     100	       196.9 ns/op
+BenchmarkSerialization_Protobuf/Marshal-16         	     100	       193.0 ns/op
+BenchmarkSerialization_Protobuf/Marshal-16         	     100	       176.8 ns/op
+BenchmarkSerialization_Protobuf/Marshal-16         	     100	       197.3 ns/op
+BenchmarkSerialization_Protobuf/Marshal-16         	     100	       182.6 ns/op
+BenchmarkSerialization_Protobuf/Marshal-16         	     100	       199.9 ns/op
+BenchmarkSerialization_Protobuf/Marshal-16         	     100	       198.0 ns/op
+BenchmarkSerialization_Protobuf/Marshal-16         	     100	       171.9 ns/op
+BenchmarkSerialization_Protobuf/Marshal-16         	     100	       180.4 ns/op
+BenchmarkSerialization_Protobuf/Marshal-16         	     100	       170.7 ns/op
+BenchmarkSerialization_Protobuf/Marshal-16         	     100	       208.0 ns/op
+BenchmarkSerialization_Protobuf/Marshal-16         	     100	       199.3 ns/op
+BenchmarkSerialization_Protobuf/Marshal-16         	     100	       211.0 ns/op
+BenchmarkSerialization_Protobuf/Marshal-16         	     100	       189.6 ns/op
+BenchmarkSerialization_Protobuf/Marshal-16         	     100	       216.6 ns/op
+BenchmarkSerialization_Protobuf/Marshal-16         	     100	       213.9 ns/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	     100	       320.6 ns/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	     100	       237.3 ns/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	     100	       279.3 ns/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	     100	       304.2 ns/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	     100	       273.6 ns/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	     100	       267.2 ns/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	     100	       244.9 ns/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	     100	       239.9 ns/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	     100	       234.0 ns/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	     100	       296.7 ns/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	     100	       301.6 ns/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	     100	       243.9 ns/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	     100	       242.8 ns/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	     100	       233.4 ns/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	     100	       253.6 ns/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	     100	       266.6 ns/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	     100	       235.8 ns/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	     100	       243.2 ns/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	     100	       414.8 ns/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	     100	       236.4 ns/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	     100	       237.8 ns/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	     100	       261.1 ns/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	     100	       429.8 ns/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	     100	       267.2 ns/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	     100	       258.0 ns/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	     100	       245.6 ns/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	     100	       266.0 ns/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	     100	       254.6 ns/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	     100	       265.5 ns/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	     100	       274.9 ns/op
+BenchmarkSerialization_JSON/Marshal-16             	     100	       355.6 ns/op
+BenchmarkSerialization_JSON/Marshal-16             	     100	       347.2 ns/op
+BenchmarkSerialization_JSON/Marshal-16             	     100	       336.8 ns/op
+BenchmarkSerialization_JSON/Marshal-16             	     100	       395.9 ns/op
+BenchmarkSerialization_JSON/Marshal-16             	     100	       458.8 ns/op
+BenchmarkSerialization_JSON/Marshal-16             	     100	       335.3 ns/op
+BenchmarkSerialization_JSON/Marshal-16             	     100	       421.2 ns/op
+BenchmarkSerialization_JSON/Marshal-16             	     100	       585.8 ns/op
+BenchmarkSerialization_JSON/Marshal-16             	     100	       354.7 ns/op
+BenchmarkSerialization_JSON/Marshal-16             	     100	       389.4 ns/op
+BenchmarkSerialization_JSON/Marshal-16             	     100	       388.7 ns/op
+BenchmarkSerialization_JSON/Marshal-16             	     100	       483.7 ns/op
+BenchmarkSerialization_JSON/Marshal-16             	     100	       331.6 ns/op
+BenchmarkSerialization_JSON/Marshal-16             	     100	       445.8 ns/op
+BenchmarkSerialization_JSON/Marshal-16             	     100	       407.1 ns/op
+BenchmarkSerialization_JSON/Marshal-16             	     100	       383.7 ns/op
+BenchmarkSerialization_JSON/Marshal-16             	     100	       357.1 ns/op
+BenchmarkSerialization_JSON/Marshal-16             	     100	       474.4 ns/op
+BenchmarkSerialization_JSON/Marshal-16             	     100	       394.4 ns/op
+BenchmarkSerialization_JSON/Marshal-16             	     100	       496.1 ns/op
+BenchmarkSerialization_JSON/Marshal-16             	     100	       348.8 ns/op
+BenchmarkSerialization_JSON/Marshal-16             	     100	       373.5 ns/op
+BenchmarkSerialization_JSON/Marshal-16             	     100	       366.2 ns/op
+BenchmarkSerialization_JSON/Marshal-16             	     100	       360.2 ns/op
+BenchmarkSerialization_JSON/Marshal-16             	     100	       379.8 ns/op
+BenchmarkSerialization_JSON/Marshal-16             	     100	       334.1 ns/op
+BenchmarkSerialization_JSON/Marshal-16             	     100	       482.1 ns/op
+BenchmarkSerialization_JSON/Marshal-16             	     100	       327.8 ns/op
+BenchmarkSerialization_JSON/Marshal-16             	     100	       329.8 ns/op
+BenchmarkSerialization_JSON/Marshal-16             	     100	       464.2 ns/op
+BenchmarkSerialization_JSON/Unmarshal-16           	     100	      1786 ns/op
+BenchmarkSerialization_JSON/Unmarshal-16           	     100	      1779 ns/op
+BenchmarkSerialization_JSON/Unmarshal-16           	     100	      1790 ns/op
+BenchmarkSerialization_JSON/Unmarshal-16           	     100	      1856 ns/op
+BenchmarkSerialization_JSON/Unmarshal-16           	     100	      2230 ns/op
+BenchmarkSerialization_JSON/Unmarshal-16           	     100	      1860 ns/op
+BenchmarkSerialization_JSON/Unmarshal-16           	     100	      2109 ns/op
+BenchmarkSerialization_JSON/Unmarshal-16           	     100	      1821 ns/op
+BenchmarkSerialization_JSON/Unmarshal-16           	     100	      1847 ns/op
+BenchmarkSerialization_JSON/Unmarshal-16           	     100	      1745 ns/op
+BenchmarkSerialization_JSON/Unmarshal-16           	     100	      2224 ns/op
+BenchmarkSerialization_JSON/Unmarshal-16           	     100	      1795 ns/op
+BenchmarkSerialization_JSON/Unmarshal-16           	     100	      1774 ns/op
+BenchmarkSerialization_JSON/Unmarshal-16           	     100	      1818 ns/op
+BenchmarkSerialization_JSON/Unmarshal-16           	     100	      1743 ns/op
+BenchmarkSerialization_JSON/Unmarshal-16           	     100	      1863 ns/op
+BenchmarkSerialization_JSON/Unmarshal-16           	     100	      1964 ns/op
+BenchmarkSerialization_JSON/Unmarshal-16           	     100	      1746 ns/op
+BenchmarkSerialization_JSON/Unmarshal-16           	     100	      1844 ns/op
+BenchmarkSerialization_JSON/Unmarshal-16           	     100	      2219 ns/op
+BenchmarkSerialization_JSON/Unmarshal-16           	     100	      1765 ns/op
+BenchmarkSerialization_JSON/Unmarshal-16           	     100	      1789 ns/op
+BenchmarkSerialization_JSON/Unmarshal-16           	     100	      2276 ns/op
+BenchmarkSerialization_JSON/Unmarshal-16           	     100	      1756 ns/op
+BenchmarkSerialization_JSON/Unmarshal-16           	     100	      1792 ns/op
+BenchmarkSerialization_JSON/Unmarshal-16           	     100	      1790 ns/op
+BenchmarkSerialization_JSON/Unmarshal-16           	     100	      1763 ns/op
+BenchmarkSerialization_JSON/Unmarshal-16           	     100	      1788 ns/op
+BenchmarkSerialization_JSON/Unmarshal-16           	     100	      2055 ns/op
+BenchmarkSerialization_JSON/Unmarshal-16           	     100	      2194 ns/op
+PASS
+ok  	sagaindexer/benchmark	0.340s

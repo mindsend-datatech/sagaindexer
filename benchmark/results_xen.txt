@@ -1,0 +1,27 @@
+goos: linux
+goarch: amd64
+pkg: sagaindexer/benchmark
+cpu: Intel(R) Xeon(R) CPU E5-2680 v4 @ 2.40GHz
+BenchmarkSerialization_Protobuf/Marshal-28         	 2271025	       574.5 ns/op	      48 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-28       	 1858572	       620.3 ns/op	     224 B/op	       2 allocs/op
+BenchmarkSerialization_JSON/Marshal-28             	  524874	      1942 ns/op	     352 B/op	       2 allocs/op
+BenchmarkSerialization_JSON/Unmarshal-28           	  139939	      8088 ns/op	     408 B/op	       6 allocs/op
+BenchmarkE2E_GRPC-28                               	    3260	    347319 ns/op	    8878 B/op	     150 allocs/op
+BenchmarkE2E_JSON-28                               	    1910	    673388 ns/op	   21728 B/op	     134 allocs/op
+BenchmarkBatchSize/Size-1-28                       	14693866	        73.93 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBatchSize/Size-10-28                      	 1518427	       732.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkBatchSize/Size-100-28                     	  122313	      9193 ns/op	     180 B/op	      90 allocs/op
+BenchmarkBatchSize/Size-500-28                     	   18920	     54794 ns/op	    4584 B/op	     734 allocs/op
+BenchmarkBatchSize/Size-1000-28                    	    8432	    135979 ns/op	   12585 B/op	    1734 allocs/op
+BenchmarkGRPC_mTLSOverhead/Insecure-28             	    3577	    358399 ns/op	    8719 B/op	     146 allocs/op
+BenchmarkGRPC_mTLSOverhead/mTLS-28                 	    3148	    388487 ns/op	    8838 B/op	     151 allocs/op
+PASS
+ok  	sagaindexer/benchmark	22.328s
+goos: linux
+goarch: amd64
+pkg: sagaindexer/benchmark
+cpu: Intel(R) Xeon(R) CPU E5-2680 v4 @ 2.40GHz
+BenchmarkE2E_GRPC-28    	   18303	    331882 ns/op
+BenchmarkE2E_JSON-28    	    8953	    639001 ns/op
+PASS
+ok  	sagaindexer/benchmark	19.653s

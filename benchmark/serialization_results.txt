@@ -1,0 +1,46 @@
+goos: linux
+goarch: amd64
+pkg: sagaindexer/benchmark
+cpu: AMD Ryzen 7 7700X 8-Core Processor             
+BenchmarkSerialization_Protobuf/Marshal-16         	 3348194	       177.4 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3311841	       180.2 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3338073	       175.1 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3282546	       175.0 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3263227	       181.0 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3428841	       178.0 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3379617	       177.3 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3399447	       177.5 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3347275	       176.8 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3413390	       178.6 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3374059	       179.4 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3455995	       179.1 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3238976	       178.2 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3351981	       177.9 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3414144	       174.4 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3417504	       177.0 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3326607	       179.7 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3355285	       177.5 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3372320	       178.2 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Marshal-16         	 3351362	       175.5 ns/op	     144 B/op	       1 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2401213	       249.4 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2410466	       254.4 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2401104	       253.2 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2311069	       250.4 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2363361	       253.4 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2341806	       254.5 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2338348	       253.0 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2354450	       265.9 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2322414	       269.9 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2299920	       253.5 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2359594	       255.0 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2348731	       252.0 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2350388	       252.1 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2348452	       258.9 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2406031	       251.3 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2310732	       259.2 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2277426	       254.4 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2384354	       280.5 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2231014	       262.9 ns/op	     296 B/op	       6 allocs/op
+BenchmarkSerialization_Protobuf/Unmarshal-16       	 2330042	       266.0 ns/op	     296 B/op	       6 allocs/op
+PASS
+ok  	sagaindexer/benchmark	32.858s
