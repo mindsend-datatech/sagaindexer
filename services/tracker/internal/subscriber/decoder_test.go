@@ -7,6 +7,7 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 )
 
@@ -27,7 +28,14 @@ func int256ToBytes(n *big.Int) []byte {
 }
 
 func TestDecoder_DecodeSwap(t *testing.T) {
-	decoder := NewDecoder()
+	mockClient := new(MockEthClient)
+	decoder := NewDecoder(mockClient)
+
+	timestamp := uint64(1234567890)
+	mockBlock := types.NewBlockWithHeader(&types.Header{
+		Time: timestamp,
+	})
+	mockClient.On("BlockByNumber", mock.Anything, big.NewInt(18000000)).Return(mockBlock, nil)
 
 	// Construct valid swap event data (5 fields * 32 bytes = 160 bytes)
 	// amount0 (int256) - negative value
@@ -87,7 +95,8 @@ func TestDecoder_DecodeSwap(t *testing.T) {
 }
 
 func TestDecoder_DecodeSwap_InvalidTopics(t *testing.T) {
-	decoder := NewDecoder()
+	mockClient := new(MockEthClient)
+	decoder := NewDecoder(mockClient)
 
 	log := types.Log{
 		Topics: []common.Hash{SwapEventSig},
@@ -100,7 +109,8 @@ func TestDecoder_DecodeSwap_InvalidTopics(t *testing.T) {
 }
 
 func TestDecoder_DecodeSwap_WrongEventSig(t *testing.T) {
-	decoder := NewDecoder()
+	mockClient := new(MockEthClient)
+	decoder := NewDecoder(mockClient)
 
 	log := types.Log{
 		Topics: []common.Hash{
@@ -117,7 +127,14 @@ func TestDecoder_DecodeSwap_WrongEventSig(t *testing.T) {
 }
 
 func TestDecoder_DecodeMint(t *testing.T) {
-	decoder := NewDecoder()
+	mockClient := new(MockEthClient)
+	decoder := NewDecoder(mockClient)
+
+	timestamp := uint64(1234567891)
+	mockBlock := types.NewBlockWithHeader(&types.Header{
+		Time: timestamp,
+	})
+	mockClient.On("BlockByNumber", mock.Anything, big.NewInt(18000001)).Return(mockBlock, nil)
 
 	// Construct a valid mint event
 	// Non-indexed fields: sender (address), amount (uint128), amount0 (uint256), amount1 (uint256)
@@ -160,7 +177,8 @@ func TestDecoder_DecodeMint(t *testing.T) {
 }
 
 func TestDecoder_DecodeMint_InvalidTopics(t *testing.T) {
-	decoder := NewDecoder()
+	mockClient := new(MockEthClient)
+	decoder := NewDecoder(mockClient)
 
 	log := types.Log{
 		Topics: []common.Hash{MintEventSig},
@@ -173,7 +191,8 @@ func TestDecoder_DecodeMint_InvalidTopics(t *testing.T) {
 }
 
 func TestDecoder_CanDecode(t *testing.T) {
-	decoder := NewDecoder()
+	mockClient := new(MockEthClient)
+	decoder := NewDecoder(mockClient)
 
 	tests := []struct {
 		name     string
@@ -230,7 +249,14 @@ func TestIsBurnEvent(t *testing.T) {
 }
 
 func TestDecoder_DecodeBurn(t *testing.T) {
-	decoder := NewDecoder()
+	mockClient := new(MockEthClient)
+	decoder := NewDecoder(mockClient)
+
+	timestamp := uint64(1234567892)
+	mockBlock := types.NewBlockWithHeader(&types.Header{
+		Time: timestamp,
+	})
+	mockClient.On("BlockByNumber", mock.Anything, big.NewInt(18000002)).Return(mockBlock, nil)
 
 	// Construct a valid burn event
 	// Non-indexed fields: amount (uint128), amount0 (uint256), amount1 (uint256)
@@ -272,7 +298,8 @@ func TestDecoder_DecodeBurn(t *testing.T) {
 }
 
 func TestDecoder_DecodeBurn_InvalidTopics(t *testing.T) {
-	decoder := NewDecoder()
+	mockClient := new(MockEthClient)
+	decoder := NewDecoder(mockClient)
 
 	log := types.Log{
 		Topics: []common.Hash{BurnEventSig},
@@ -285,7 +312,8 @@ func TestDecoder_DecodeBurn_InvalidTopics(t *testing.T) {
 }
 
 func TestDecoder_DecodeBurn_WrongEventSig(t *testing.T) {
-	decoder := NewDecoder()
+	mockClient := new(MockEthClient)
+	decoder := NewDecoder(mockClient)
 
 	log := types.Log{
 		Topics: []common.Hash{
@@ -303,7 +331,8 @@ func TestDecoder_DecodeBurn_WrongEventSig(t *testing.T) {
 }
 
 func TestDecoder_CanDecode_WithBurn(t *testing.T) {
-	decoder := NewDecoder()
+	mockClient := new(MockEthClient)
+	decoder := NewDecoder(mockClient)
 
 	log := types.Log{Topics: []common.Hash{BurnEventSig}}
 	assert.True(t, decoder.CanDecode(log))

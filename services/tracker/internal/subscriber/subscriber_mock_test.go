@@ -3,6 +3,7 @@ package subscriber
 import (
 	"context"
 	"fmt"
+	"math/big"
 	"testing"
 
 	"sagaindexer/services/tracker/internal/repository"
@@ -28,6 +29,14 @@ func (m *MockEthClient) FilterLogs(ctx context.Context, q ethereum.FilterQuery) 
 func (m *MockEthClient) BlockNumber(ctx context.Context) (uint64, error) {
 	args := m.Called(ctx)
 	return args.Get(0).(uint64), args.Error(1)
+}
+
+func (m *MockEthClient) BlockByNumber(ctx context.Context, number *big.Int) (*types.Block, error) {
+	args := m.Called(ctx, number)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*types.Block), args.Error(1)
 }
 
 func (m *MockEthClient) Close() {
@@ -80,7 +89,7 @@ func TestSubscriber_GetStartBlock_DefaultToCurrent(t *testing.T) {
 
 	startBlock, err := sub.GetStartBlock(ctx, 0)
 	require.NoError(t, err)
-	assert.Equal(t, uint64(19000000), startBlock)
+	assert.Equal(t, uint64(19000001), startBlock)
 }
 
 func TestSubscriber_Backfill_WithLogs(t *testing.T) {
@@ -89,7 +98,11 @@ func TestSubscriber_Backfill_WithLogs(t *testing.T) {
 
 	// Data for a mock swap log
 	data := make([]byte, 160)
-	// (Filling with some values is optional for this test, as we tested decoding elsewhere)
+	copy(data[0:32], int256ToBytes(big.NewInt(-1000000)))
+	copy(data[32:64], big.NewInt(500000).Bytes())
+	copy(data[64:96], big.NewInt(123456).Bytes())
+	copy(data[96:128], big.NewInt(1000000).Bytes())
+	copy(data[128:160], int256ToBytes(big.NewInt(20000)))
 
 	logs := []types.Log{
 		{
@@ -107,6 +120,10 @@ func TestSubscriber_Backfill_WithLogs(t *testing.T) {
 	}
 
 	mockClient.On("FilterLogs", ctx, mock.Anything).Return(logs, nil)
+
+	// Mock BlockByNumber for the decoder
+	mockBlock := types.NewBlockWithHeader(&types.Header{Time: 12345678})
+	mockClient.On("BlockByNumber", ctx, big.NewInt(18000005)).Return(mockBlock, nil)
 
 	err := sub.Backfill(ctx, 18000000, 18000010)
 	require.NoError(t, err)

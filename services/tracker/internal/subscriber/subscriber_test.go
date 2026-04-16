@@ -13,10 +13,11 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 )
 
-func setupTestSubscriber(t *testing.T) (*Subscriber, *repository.DB) {
+func setupTestSubscriber(t *testing.T) (*Subscriber, *MockEthClient, *repository.DB) {
 	db, err := repository.Open(":memory:")
 	require.NoError(t, err)
 	t.Cleanup(func() { db.Close() })
@@ -27,19 +28,17 @@ func setupTestSubscriber(t *testing.T) (*Subscriber, *repository.DB) {
 		common.HexToAddress("0x8ad599c3A0ff1De082011EFDDc58f1908eb6e6D8"),
 	}
 
-	sub := &Subscriber{
-		client:         nil, // Will mock for tests
-		decoder:        NewDecoder(),
-		eventRepo:      eventRepo,
-		checkpointRepo: checkpointRepo,
-		pools:          pools,
-	}
+	mockClient := new(MockEthClient)
+	sub := NewSubscriber(mockClient, eventRepo, checkpointRepo, pools)
 
-	return sub, db
+	return sub, mockClient, db
 }
 
 func TestSubscriber_ProcessLog_Swap(t *testing.T) {
-	sub, _ := setupTestSubscriber(t)
+	sub, mockClient, _ := setupTestSubscriber(t)
+
+	mockBlock := types.NewBlockWithHeader(&types.Header{Time: 1234567890})
+	mockClient.On("BlockByNumber", mock.Anything, big.NewInt(18000000)).Return(mockBlock, nil)
 
 	// Create valid swap log
 	data := make([]byte, 160)
@@ -72,7 +71,10 @@ func TestSubscriber_ProcessLog_Swap(t *testing.T) {
 }
 
 func TestSubscriber_ProcessLog_Mint(t *testing.T) {
-	sub, _ := setupTestSubscriber(t)
+	sub, mockClient, _ := setupTestSubscriber(t)
+
+	mockBlock := types.NewBlockWithHeader(&types.Header{Time: 1234567891})
+	mockClient.On("BlockByNumber", mock.Anything, big.NewInt(18000001)).Return(mockBlock, nil)
 
 	// Create valid mint log
 	data := make([]byte, 128)
@@ -105,7 +107,10 @@ func TestSubscriber_ProcessLog_Mint(t *testing.T) {
 }
 
 func TestSubscriber_ProcessLog_IgnoresDuplicates(t *testing.T) {
-	sub, _ := setupTestSubscriber(t)
+	sub, mockClient, _ := setupTestSubscriber(t)
+
+	mockBlock := types.NewBlockWithHeader(&types.Header{Time: 1234567890})
+	mockClient.On("BlockByNumber", mock.Anything, big.NewInt(18000000)).Return(mockBlock, nil)
 
 	data := make([]byte, 160)
 	copy(data[0:32], int256ToBytes(big.NewInt(-1000000)))
@@ -142,7 +147,10 @@ func TestSubscriber_ProcessLog_IgnoresDuplicates(t *testing.T) {
 }
 
 func TestSubscriber_ProcessLog_Burn(t *testing.T) {
-	sub, _ := setupTestSubscriber(t)
+	sub, mockClient, _ := setupTestSubscriber(t)
+
+	mockBlock := types.NewBlockWithHeader(&types.Header{Time: 1234567892})
+	mockClient.On("BlockByNumber", mock.Anything, big.NewInt(18000002)).Return(mockBlock, nil)
 
 	// Create valid burn log
 	data := make([]byte, 96)
@@ -174,7 +182,7 @@ func TestSubscriber_ProcessLog_Burn(t *testing.T) {
 }
 
 func TestSubscriber_ProcessLog_IgnoresUnknownEvents(t *testing.T) {
-	sub, _ := setupTestSubscriber(t)
+	sub, _, _ := setupTestSubscriber(t)
 
 	log := types.Log{
 		Address: common.HexToAddress("0x8ad599c3A0ff1De082011EFDDc58f1908eb6e6D8"),
@@ -200,7 +208,7 @@ func TestSubscriber_ProcessLog_IgnoresUnknownEvents(t *testing.T) {
 }
 
 func TestSubscriber_GetStartBlock_WithCheckpoint(t *testing.T) {
-	sub, _ := setupTestSubscriber(t)
+	sub, _, _ := setupTestSubscriber(t)
 	ctx := context.Background()
 
 	// Save a checkpoint
