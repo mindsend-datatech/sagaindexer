@@ -13,8 +13,8 @@ import (
 	"sagaindexer/services/auth/internal/repository"
 	"sagaindexer/shared/metrics"
 
-	"github.com/gofiber/adaptor/v2"
-	"github.com/gofiber/fiber/v2"
+	adaptor "github.com/gofiber/adaptor/v2"
+	fiber "github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/recover"
 	_ "github.com/lib/pq"
 )
@@ -34,7 +34,7 @@ func main() {
 		signal.Notify(sigCh, syscall.SIGINT, syscall.SIGTERM)
 		<-sigCh
 		log.Println("Shutting down...")
-		app.Shutdown()
+		_ = app.Shutdown()
 	}()
 
 	log.Printf("Auth service starting on port %s", cfg.Port)
@@ -94,6 +94,7 @@ func setupAppWithDeps(authHandler *handler.AuthHandler) *fiber.App {
 	app.Get("/metrics", adaptor.HTTPHandler(metrics.Handler()))
 
 	api := app.Group("/api/v1")
+	api.Get("/health", healthHandler)
 	api.Post("/register", authHandler.Register)
 	api.Post("/login", authHandler.Login)
 	api.Post("/refresh", authHandler.RefreshToken)
