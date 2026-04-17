@@ -35,19 +35,25 @@ bench:
 	go test -bench=. -benchmem ./benchmark/...
 
 test-integration:
-	go test -v ./integration/...
+	go test -v -tags=integration ./integration/...
 
 test-e2e:
-	go test -v ./e2e/...
+	go test -v -tags=e2e ./e2e/...
 
 # Build
-build: build-tracker build-analytics build-auth build-saga
+build: build-tracker build-tracker-http build-analytics build-analytics-http build-auth build-saga
 
 build-tracker:
 	go build -o bin/tracker ./services/tracker/cmd
 
 build-analytics:
 	go build -o bin/analytics ./services/analytics/cmd
+
+build-analytics-http:
+	go build -o bin/analytics-http ./services/analytics/cmd/http
+
+build-tracker-http:
+	go build -o bin/tracker-http ./services/tracker/cmd/http
 
 build-auth:
 	go build -o bin/auth ./services/auth/cmd

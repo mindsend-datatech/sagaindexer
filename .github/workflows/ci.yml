@@ -15,12 +15,21 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.21'
+          go-version: '1.23'
           cache: true
+      - name: Install Protoc
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y protobuf-compiler
+      - name: Generate Protos
+        run: make proto
+      - name: Download Dependencies
+        run: go mod download
       - name: golangci-lint
-        uses: golangci/golangci-lint-action@v3
+        uses: golangci/golangci-lint-action@v6
         with:
-          version: v1.55.2
+          version: latest
+          args: --build-tags=e2e,integration
 
   test-and-build:
     name: Build & Test
@@ -55,7 +64,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.21'
+          go-version: '1.23'
           cache: true
 
       - name: Install Protoc
@@ -75,29 +84,105 @@ jobs:
       - name: Run Unit Tests with Coverage
         run: make test-cover
         env:
-          JWT_SECRET: ci-secret-key-123
+          JWT_SECRET: ci-secret-key-that-is-atleast-32-bytes-long
           REDIS_URL: localhost:6379
           DATABASE_URL: postgres://sagaindexer:sagaindexer@localhost:5432/sagaindexer?sslmode=disable
           RPC_URL: https://cloudflare-eth.com
 
-      - name: Start Services for Integration (Manual Mode)
+      - name: Install KrakenD
         run: |
-          # Start tracker and analytics in background for integration tests
-          JWT_SECRET=ci-secret-key-123 RPC_URL=https://cloudflare-eth.com POOL_ADDRESSES=0x8ad599c3A0ff1De082011EFDDc58f1908eb6e6D8 ./bin/tracker &
-          sleep 5
-          ./bin/auth &
-          ./bin/analytics &
-          # Wait for services to be ready
-          sleep 10
+          wget https://github.com/krakend/krakend-ce/releases/download/v2.7.0/krakend_2.7.0_amd64_generic-linux.tar.gz
+          tar -xzf krakend_2.7.0_amd64_generic-linux.tar.gz
+          sudo mv usr/bin/krakend /usr/local/bin/krakend
+          krakend version
 
-      - name: Run Integration Tests
-        run: make test-integration
-        env:
-          GATEWAY_URL: http://localhost:8081 # Not using gateway here yet, hitting services directly or via mocked URLs
-          JWT_SECRET: ci-secret-key-123
+      - name: Prepare Gateway Config for CI
+        run: |
+          # Replace docker service names with 127.0.0.1 for CI host networking
+          sed -i 's/"port": 8080/"port": 8180/g' gateway/config/krakend.json
+          sed -i 's/auth:8081/127.0.0.1:8181/g' gateway/config/krakend.json
+          sed -i 's/tracker-http:8083/127.0.0.1:8183/g' gateway/config/krakend.json
+          sed -i 's/analytics-http:8082/127.0.0.1:8182/g' gateway/config/krakend.json
+
+      - name: Start Services and Run Integration Tests
+        run: |
+          # RPC Pre-flight check
+          echo "Checking RPC connectivity..."
+          curl -s -X POST -H "Content-Type: application/json" --data '{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":1}' https://ethereum-rpc.publicnode.com | grep -q "result" || (echo "FAILED: RPC node unresponsive" && exit 1)
+          
+          # Common env vars
+          export JWT_SECRET=ci-secret-key-that-is-atleast-32-bytes-long
+          export REDIS_URL=127.0.0.1:6379
+          export DATABASE_URL=postgres://sagaindexer:sagaindexer@127.0.0.1:5432/sagaindexer?sslmode=disable
+          export RPC_URL=https://ethereum-rpc.publicnode.com
+          export DB_PATH=./tracker.db
+          export START_BLOCK=24889600
+          export POOL_ADDRESSES=0x8ad599c3A0ff1De082011EFDDc58f1908eb6e6D8
+          export TRACKER_GRPC_URL=127.0.0.1:51051
+          export ANALYTICS_GRPC_URL=127.0.0.1:51052
+          export GATEWAY_URL=http://127.0.0.1:8180
+
+          # Clean up any leftover databases from previous runs
+          rm -f *.db
+
+          # Start gRPC services in background
+          GRPC_PORT=51051 ./bin/tracker > tracker.log 2>&1 &
+          
+          # Wait for tracker to be ready (max 30s)
+          echo "Waiting for tracker gRPC (51051)..."
+          for i in {1..30}; do
+            if (echo > /dev/tcp/127.0.0.1/51051) >/dev/null 2>&1; then
+              echo "Tracker is ready!"
+              break
+            fi
+            sleep 1
+            if [ $i -eq 30 ]; then
+              echo "Timeout waiting for tracker"
+              cat tracker.log
+              exit 1
+            fi
+          done
+
+          PORT=8181 ./bin/auth > auth.log 2>&1 &
+          GRPC_PORT=51052 TRACKER_GRPC_URL=127.0.0.1:51051 ./bin/analytics > analytics.log 2>&1 &
+          
+          # Wait for analytics gRPC (51052)
+          echo "Waiting for analytics gRPC (51052)..."
+          for i in {1..15}; do
+            if (echo > /dev/tcp/127.0.0.1/51052) >/dev/null 2>&1; then
+              echo "Analytics is ready!"
+              break
+            fi
+            sleep 1
+          done
+
+          HTTP_PORT=8183 TRACKER_GRPC_URL=127.0.0.1:51051 ./bin/tracker-http > tracker-http.log 2>&1 &
+          HTTP_PORT=8182 TRACKER_GRPC_URL=127.0.0.1:51051 ./bin/analytics-http > analytics-http.log 2>&1 &
+          METRICS_PORT=8186 ./bin/saga > saga.log 2>&1 &
+          
+          # Start KrakenD Gateway
+          krakend run -c gateway/config/krakend.json > krakend.log 2>&1 &
+          
+          # Final wait for HTTP endpoints
+          echo "Waiting for HTTP endpoints..."
+          sleep 10
+          
+          # Run the tests while services are backgrounded in this shell
+          if ! make test-integration; then
+            echo "Integration tests failed. Dumping logs..."
+            echo "--- TRACKER LOG ---"
+            cat tracker.log
+            echo "--- ANALYTICS LOG ---"
+            cat analytics.log
+            echo "--- AUTH LOG ---"
+            cat auth.log
+            echo "--- KRAKEND LOG ---"
+            cat krakend.log
+            exit 1
+          fi
 
       - name: Upload coverage reports
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: code-coverage
           path: coverage.out
