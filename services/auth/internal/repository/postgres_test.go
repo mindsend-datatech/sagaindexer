@@ -43,7 +43,7 @@ func TestMemoryUserRepository_GetByEmail(t *testing.T) {
 	ctx := context.Background()
 
 	user, _ := domain.NewUser("test@example.com", "password123")
-	repo.Create(ctx, user)
+	_ = repo.Create(ctx, user)
 
 	found, err := repo.GetByEmail(ctx, "test@example.com")
 	require.NoError(t, err)
@@ -66,7 +66,7 @@ func TestMemoryUserRepository_GetByID(t *testing.T) {
 	ctx := context.Background()
 
 	user, _ := domain.NewUser("test@example.com", "password123")
-	repo.Create(ctx, user)
+	_ = repo.Create(ctx, user)
 
 	found, err := repo.GetByID(ctx, user.ID)
 	require.NoError(t, err)
@@ -97,7 +97,7 @@ func TestMemorySessionRepository_GetByToken(t *testing.T) {
 	ctx := context.Background()
 
 	session := domain.NewSession("user-123", 24*time.Hour)
-	repo.Create(ctx, session)
+	_ = repo.Create(ctx, session)
 
 	found, err := repo.GetByToken(ctx, session.RefreshToken)
 	require.NoError(t, err)
@@ -119,7 +119,7 @@ func TestMemorySessionRepository_Delete(t *testing.T) {
 	ctx := context.Background()
 
 	session := domain.NewSession("user-123", 24*time.Hour)
-	repo.Create(ctx, session)
+	_ = repo.Create(ctx, session)
 
 	err := repo.Delete(ctx, session.RefreshToken)
 	require.NoError(t, err)
@@ -136,9 +136,9 @@ func TestMemorySessionRepository_DeleteByUserID(t *testing.T) {
 	session2 := domain.NewSession("user-123", 24*time.Hour)
 	session3 := domain.NewSession("user-456", 24*time.Hour)
 
-	repo.Create(ctx, session1)
-	repo.Create(ctx, session2)
-	repo.Create(ctx, session3)
+	_ = repo.Create(ctx, session1)
+	_ = repo.Create(ctx, session2)
+	_ = repo.Create(ctx, session3)
 
 	err := repo.DeleteByUserID(ctx, "user-123")
 	require.NoError(t, err)

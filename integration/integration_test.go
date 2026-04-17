@@ -1,3 +1,4 @@
+//go:build integration
 package integration
 
 import (
@@ -41,7 +42,7 @@ func TestIntegration_HealthCheck(t *testing.T) {
 	assert.Equal(t, http.StatusOK, resp.StatusCode)
 
 	var result map[string]interface{}
-	json.NewDecoder(resp.Body).Decode(&result)
+	_ = json.NewDecoder(resp.Body).Decode(&result)
 	assert.Equal(t, "healthy", result["status"])
 }
 
@@ -74,7 +75,7 @@ func TestIntegration_AuthFlow(t *testing.T) {
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
 
 		var result AuthResponse
-		json.NewDecoder(resp.Body).Decode(&result)
+		_ = json.NewDecoder(resp.Body).Decode(&result)
 		assert.NotEmpty(t, result.UserID)
 	})
 
@@ -99,7 +100,7 @@ func TestIntegration_AuthFlow(t *testing.T) {
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
 
 		var result AuthResponse
-		json.NewDecoder(resp.Body).Decode(&result)
+		_ = json.NewDecoder(resp.Body).Decode(&result)
 		assert.NotEmpty(t, result.AccessToken)
 		assert.NotEmpty(t, result.RefreshToken)
 
@@ -128,7 +129,7 @@ func TestIntegration_AuthFlow(t *testing.T) {
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
 
 		var result AuthResponse
-		json.NewDecoder(resp.Body).Decode(&result)
+		_ = json.NewDecoder(resp.Body).Decode(&result)
 		assert.NotEmpty(t, result.AccessToken)
 	})
 
@@ -170,7 +171,7 @@ func TestIntegration_TrackerEndpoints(t *testing.T) {
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
 
 		var result map[string]interface{}
-		json.NewDecoder(resp.Body).Decode(&result)
+		_ = json.NewDecoder(resp.Body).Decode(&result)
 		assert.Contains(t, result, "checkpoints")
 	})
 

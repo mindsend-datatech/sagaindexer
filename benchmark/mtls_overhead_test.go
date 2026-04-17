@@ -25,10 +25,10 @@ func BenchmarkGRPC_mTLSOverhead(b *testing.B) {
 	insecureLis, _ := net.Listen("tcp", "127.0.0.1:0")
 	insecureSrv := grpc.NewServer()
 	analyticsv1.RegisterAnalyticsServiceServer(insecureSrv, &mtlsMockServer{})
-	go insecureSrv.Serve(insecureLis)
+	go func() { _ = insecureSrv.Serve(insecureLis) }()
 	defer insecureSrv.Stop()
 
-	insecureConn, _ := grpc.Dial(insecureLis.Addr().String(), grpc.WithTransportCredentials(insecure.NewCredentials()))
+	insecureConn, _ := grpc.NewClient(insecureLis.Addr().String(), grpc.WithTransportCredentials(insecure.NewCredentials()))
 	defer insecureConn.Close()
 	insecureClient := analyticsv1.NewAnalyticsServiceClient(insecureConn)
 
@@ -46,11 +46,11 @@ func BenchmarkGRPC_mTLSOverhead(b *testing.B) {
 	mtlsSrvCreds, _ := auth.LoadServerCredentials(certFile, keyFile, caFile)
 	mtlsSrv := grpc.NewServer(grpc.Creds(mtlsSrvCreds))
 	analyticsv1.RegisterAnalyticsServiceServer(mtlsSrv, &mtlsMockServer{})
-	go mtlsSrv.Serve(mtlsLis)
+	go func() { _ = mtlsSrv.Serve(mtlsLis) }()
 	defer mtlsSrv.Stop()
 
 	mtlsCliCreds, _ := auth.LoadClientCredentials(certFile, keyFile, caFile)
-	mtlsConn, err := grpc.Dial(mtlsLis.Addr().String(), grpc.WithTransportCredentials(mtlsCliCreds))
+	mtlsConn, err := grpc.NewClient(mtlsLis.Addr().String(), grpc.WithTransportCredentials(mtlsCliCreds))
 	if err != nil {
 		b.Fatalf("Failed to dial mtls: %v", err)
 	}
@@ -62,13 +62,13 @@ func BenchmarkGRPC_mTLSOverhead(b *testing.B) {
 
 	b.Run("Insecure", func(b *testing.B) {
 		for i := 0; i < b.N; i++ {
-			insecureClient.GetPoolStats(ctx, req)
+			_, _ = insecureClient.GetPoolStats(ctx, req)
 		}
 	})
 
 	b.Run("mTLS", func(b *testing.B) {
 		for i := 0; i < b.N; i++ {
-			mtlsClient.GetPoolStats(ctx, req)
+			_, _ = mtlsClient.GetPoolStats(ctx, req)
 		}
 	})
 }

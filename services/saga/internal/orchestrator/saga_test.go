@@ -208,7 +208,7 @@ func TestSaga_GetLog(t *testing.T) {
 		},
 	})
 
-	saga.Execute(context.Background())
+	_ = saga.Execute(context.Background())
 
 	logs := saga.GetLog()
 	require.Len(t, logs, 3) // step1 execute, step2 execute (fail), step1 compensate

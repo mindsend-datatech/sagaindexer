@@ -1,3 +1,4 @@
+//go:build e2e
 package e2e
 
 import (
@@ -48,9 +49,11 @@ func TestE2E_CompleteUserJourney(t *testing.T) {
 		require.Equal(t, http.StatusOK, resp.StatusCode)
 
 		var result map[string]interface{}
-		json.NewDecoder(resp.Body).Decode(&result)
-		userID = result["user_id"].(string)
-		assert.NotEmpty(t, userID)
+		err := json.NewDecoder(resp.Body).Decode(&result)
+		require.NoError(t, err, "Failed to decode registration response")
+		
+		userID, _ = result["user_id"].(string)
+		require.NotEmpty(t, userID, "Registration should return a user ID")
 		t.Logf("Registered user: %s", userID)
 	})
 
@@ -69,11 +72,15 @@ func TestE2E_CompleteUserJourney(t *testing.T) {
 		require.Equal(t, http.StatusOK, resp.StatusCode)
 
 		var result map[string]interface{}
-		json.NewDecoder(resp.Body).Decode(&result)
-		accessToken = result["access_token"].(string)
-		refreshToken = result["refresh_token"].(string)
-		assert.NotEmpty(t, accessToken)
-		assert.NotEmpty(t, refreshToken)
+		err := json.NewDecoder(resp.Body).Decode(&result)
+		require.NoError(t, err, "Failed to decode login response")
+		
+		var ok bool
+		accessToken, ok = result["access_token"].(string)
+		require.True(t, ok, "access_token missing or not a string")
+		
+		refreshToken, ok = result["refresh_token"].(string)
+		require.True(t, ok, "refresh_token missing or not a string")
 		t.Logf("Logged in, token length: %d", len(accessToken))
 	})
 
@@ -105,7 +112,7 @@ func TestE2E_CompleteUserJourney(t *testing.T) {
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
 
 		var result map[string]interface{}
-		json.NewDecoder(resp.Body).Decode(&result)
+		_ = json.NewDecoder(resp.Body).Decode(&result)
 		t.Logf("Events response keys: %v", keys(result))
 	})
 
@@ -117,10 +124,12 @@ func TestE2E_CompleteUserJourney(t *testing.T) {
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
 
 		var result map[string]interface{}
-		json.NewDecoder(resp.Body).Decode(&result)
-		checkpoints := result["checkpoints"].([]interface{})
-		assert.GreaterOrEqual(t, len(checkpoints), 1)
-		t.Logf("Tracking %d pools", len(checkpoints))
+		_ = json.NewDecoder(resp.Body).Decode(&result)
+		checkpoints, ok := result["checkpoints"].([]interface{})
+		if assert.True(t, ok, "Checkpoints should be a list in response") {
+			assert.GreaterOrEqual(t, len(checkpoints), 1)
+			t.Logf("Tracking %d pools", len(checkpoints))
+		}
 	})
 
 	// Step 7: Refresh token
@@ -137,9 +146,9 @@ func TestE2E_CompleteUserJourney(t *testing.T) {
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
 
 		var result map[string]interface{}
-		json.NewDecoder(resp.Body).Decode(&result)
-		newToken := result["access_token"].(string)
-		assert.NotEmpty(t, newToken)
+		_ = json.NewDecoder(resp.Body).Decode(&result)
+		newToken, _ := result["access_token"].(string)
+		assert.NotEmpty(t, newToken, "Refresh should return a new access token")
 		// New token should be valid (may or may not differ from old)
 		accessToken = newToken
 		t.Log("Token refreshed successfully")
@@ -178,11 +187,14 @@ func TestE2E_MultiPoolTracking(t *testing.T) {
 		require.NoError(t, err)
 		defer resp.Body.Close()
 
-		assert.Equal(t, http.StatusOK, resp.StatusCode)
+		require.Equal(t, http.StatusOK, resp.StatusCode)
 
 		var result map[string]interface{}
-		json.NewDecoder(resp.Body).Decode(&result)
-		checkpoints := result["checkpoints"].([]interface{})
+		err = json.NewDecoder(resp.Body).Decode(&result)
+		require.NoError(t, err)
+		
+		checkpoints, ok := result["checkpoints"].([]interface{})
+		require.True(t, ok, "checkpoints field missing or not a slice")
 
 		trackedPools := make(map[string]bool)
 		for _, cp := range checkpoints {
@@ -221,7 +233,7 @@ func TestE2E_AnalyticsPipeline(t *testing.T) {
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
 
 		var result map[string]interface{}
-		json.NewDecoder(resp.Body).Decode(&result)
+		_ = json.NewDecoder(resp.Body).Decode(&result)
 
 		// Verify expected fields exist
 		expectedFields := []string{"pool_address", "swap_count", "mint_count", "burn_count"}
@@ -317,7 +329,7 @@ func TestE2E_ServiceHealth(t *testing.T) {
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
 
 		var result map[string]interface{}
-		json.NewDecoder(resp.Body).Decode(&result)
+		_ = json.NewDecoder(resp.Body).Decode(&result)
 		assert.Equal(t, "healthy", result["status"])
 	})
 }

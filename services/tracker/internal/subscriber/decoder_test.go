@@ -27,11 +27,27 @@ func int256ToBytes(n *big.Int) []byte {
 	return twos.FillBytes(result)
 }
 
+// MockBlockRepository is a mock for the block repository
+type MockBlockRepository struct {
+	mock.Mock
+}
+
+func (m *MockBlockRepository) GetTimestamp(number uint64) (uint64, error) {
+	args := m.Called(number)
+	return args.Get(0).(uint64), args.Error(1)
+}
+
+func (m *MockBlockRepository) Insert(number, timestamp uint64) error {
+	args := m.Called(number, timestamp)
+	return args.Error(0)
+}
+
 func TestDecoder_DecodeSwap(t *testing.T) {
 	mockClient := new(MockEthClient)
-	decoder := NewDecoder(mockClient)
-
+	mockRepo := new(MockBlockRepository)
 	timestamp := uint64(1234567890)
+	mockRepo.On("GetTimestamp", uint64(18000000)).Return(timestamp, nil)
+	decoder := NewDecoder(mockClient, mockRepo)
 	mockBlock := types.NewBlockWithHeader(&types.Header{
 		Time: timestamp,
 	})
@@ -96,7 +112,8 @@ func TestDecoder_DecodeSwap(t *testing.T) {
 
 func TestDecoder_DecodeSwap_InvalidTopics(t *testing.T) {
 	mockClient := new(MockEthClient)
-	decoder := NewDecoder(mockClient)
+	mockRepo := new(MockBlockRepository)
+	decoder := NewDecoder(mockClient, mockRepo)
 
 	log := types.Log{
 		Topics: []common.Hash{SwapEventSig},
@@ -110,7 +127,8 @@ func TestDecoder_DecodeSwap_InvalidTopics(t *testing.T) {
 
 func TestDecoder_DecodeSwap_WrongEventSig(t *testing.T) {
 	mockClient := new(MockEthClient)
-	decoder := NewDecoder(mockClient)
+	mockRepo := new(MockBlockRepository)
+	decoder := NewDecoder(mockClient, mockRepo)
 
 	log := types.Log{
 		Topics: []common.Hash{
@@ -128,9 +146,10 @@ func TestDecoder_DecodeSwap_WrongEventSig(t *testing.T) {
 
 func TestDecoder_DecodeMint(t *testing.T) {
 	mockClient := new(MockEthClient)
-	decoder := NewDecoder(mockClient)
-
+	mockRepo := new(MockBlockRepository)
 	timestamp := uint64(1234567891)
+	mockRepo.On("GetTimestamp", uint64(18000001)).Return(timestamp, nil)
+	decoder := NewDecoder(mockClient, mockRepo)
 	mockBlock := types.NewBlockWithHeader(&types.Header{
 		Time: timestamp,
 	})
@@ -178,7 +197,8 @@ func TestDecoder_DecodeMint(t *testing.T) {
 
 func TestDecoder_DecodeMint_InvalidTopics(t *testing.T) {
 	mockClient := new(MockEthClient)
-	decoder := NewDecoder(mockClient)
+	mockRepo := new(MockBlockRepository)
+	decoder := NewDecoder(mockClient, mockRepo)
 
 	log := types.Log{
 		Topics: []common.Hash{MintEventSig},
@@ -192,7 +212,8 @@ func TestDecoder_DecodeMint_InvalidTopics(t *testing.T) {
 
 func TestDecoder_CanDecode(t *testing.T) {
 	mockClient := new(MockEthClient)
-	decoder := NewDecoder(mockClient)
+	mockRepo := new(MockBlockRepository)
+	decoder := NewDecoder(mockClient, mockRepo)
 
 	tests := []struct {
 		name     string
@@ -250,9 +271,10 @@ func TestIsBurnEvent(t *testing.T) {
 
 func TestDecoder_DecodeBurn(t *testing.T) {
 	mockClient := new(MockEthClient)
-	decoder := NewDecoder(mockClient)
-
+	mockRepo := new(MockBlockRepository)
 	timestamp := uint64(1234567892)
+	mockRepo.On("GetTimestamp", uint64(18000002)).Return(timestamp, nil)
+	decoder := NewDecoder(mockClient, mockRepo)
 	mockBlock := types.NewBlockWithHeader(&types.Header{
 		Time: timestamp,
 	})
@@ -299,7 +321,8 @@ func TestDecoder_DecodeBurn(t *testing.T) {
 
 func TestDecoder_DecodeBurn_InvalidTopics(t *testing.T) {
 	mockClient := new(MockEthClient)
-	decoder := NewDecoder(mockClient)
+	mockRepo := new(MockBlockRepository)
+	decoder := NewDecoder(mockClient, mockRepo)
 
 	log := types.Log{
 		Topics: []common.Hash{BurnEventSig},
@@ -313,7 +336,8 @@ func TestDecoder_DecodeBurn_InvalidTopics(t *testing.T) {
 
 func TestDecoder_DecodeBurn_WrongEventSig(t *testing.T) {
 	mockClient := new(MockEthClient)
-	decoder := NewDecoder(mockClient)
+	mockRepo := new(MockBlockRepository)
+	decoder := NewDecoder(mockClient, mockRepo)
 
 	log := types.Log{
 		Topics: []common.Hash{
@@ -332,7 +356,8 @@ func TestDecoder_DecodeBurn_WrongEventSig(t *testing.T) {
 
 func TestDecoder_CanDecode_WithBurn(t *testing.T) {
 	mockClient := new(MockEthClient)
-	decoder := NewDecoder(mockClient)
+	mockRepo := new(MockBlockRepository)
+	decoder := NewDecoder(mockClient, mockRepo)
 
 	log := types.Log{Topics: []common.Hash{BurnEventSig}}
 	assert.True(t, decoder.CanDecode(log))

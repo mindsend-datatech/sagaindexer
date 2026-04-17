@@ -4,7 +4,7 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"fmt"
-	"io/ioutil"
+	"os"
 
 	"google.golang.org/grpc/credentials"
 )
@@ -18,7 +18,7 @@ func LoadServerCredentials(certFile, keyFile, caFile string) (credentials.Transp
 	}
 
 	// Load CA certificate
-	caCert, err := ioutil.ReadFile(caFile)
+	caCert, err := os.ReadFile(caFile)
 	if err != nil {
 		return nil, fmt.Errorf("read CA cert: %w", err)
 	}
@@ -47,7 +47,7 @@ func LoadClientCredentials(certFile, keyFile, caFile string) (credentials.Transp
 	}
 
 	// Load CA certificate
-	caCert, err := ioutil.ReadFile(caFile)
+	caCert, err := os.ReadFile(caFile)
 	if err != nil {
 		return nil, fmt.Errorf("read CA cert: %w", err)
 	}

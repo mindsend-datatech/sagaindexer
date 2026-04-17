@@ -21,8 +21,9 @@ func TestRun_MissingConfig(t *testing.T) {
 	os.Unsetenv("RPC_URL")
 	os.Unsetenv("POOL_ADDRESSES")
 
-	ctx := context.Background()
-	err := run(ctx)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	err := run(ctx, cancel)
 	assert.Error(t, err)
 }
 
@@ -35,8 +36,9 @@ func TestRunWithConfig_InvalidDBPath(t *testing.T) {
 		},
 	}
 
-	ctx := context.Background()
-	err := runWithConfig(ctx, cfg)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	err := runWithConfig(ctx, cancel, cfg)
 	assert.Error(t, err)
 }
 
@@ -52,8 +54,9 @@ func TestRunWithConfig_InvalidRPCURL(t *testing.T) {
 		},
 	}
 
-	ctx := context.Background()
-	err := runWithConfig(ctx, cfg)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	err := runWithConfig(ctx, cancel, cfg)
 	assert.Error(t, err)
 }
 

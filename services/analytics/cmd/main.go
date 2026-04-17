@@ -22,6 +22,7 @@ import (
 	"sagaindexer/shared/metrics"
 
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/reflection"
 )
 
@@ -47,7 +48,7 @@ func main() {
 		mux := http.NewServeMux()
 		mux.Handle("/metrics", metrics.Handler())
 		log.Println("Analytics metrics server starting on port 8084")
-		http.ListenAndServe(":8084", mux)
+		_ = http.ListenAndServe(":8084", mux)
 	}()
 
 	// Graceful shutdown
@@ -93,12 +94,12 @@ func setupServer(cfg *config.Config) (*grpc.Server, trackerv1.TrackerServiceClie
 		log.Println("mTLS enabled for tracker client connection")
 	} else {
 		// Use insecure for local dev if TLS not configured
-		dialOpts = append(dialOpts, grpc.WithInsecure())
+		dialOpts = append(dialOpts, grpc.WithTransportCredentials(insecure.NewCredentials()))
 		log.Println("WARNING: mTLS is not enabled for tracker client (using insecure)")
 	}
 
 	// Connect to tracker service
-	trackerConn, err := grpc.Dial(cfg.TrackerGRPCURL, dialOpts...)
+	trackerConn, err := grpc.NewClient(cfg.TrackerGRPCURL, dialOpts...)
 	if err != nil {
 		return nil, nil, nil, err
 	}

@@ -135,7 +135,7 @@ func isDuplicateKeyError(err error) bool {
 	if err == nil {
 		return false
 	}
-	return errors.Is(err, sql.ErrNoRows) == false &&
+	return !errors.Is(err, sql.ErrNoRows) &&
 		(contains(err.Error(), "duplicate key") || contains(err.Error(), "unique constraint"))
 }
 

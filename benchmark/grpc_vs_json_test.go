@@ -59,13 +59,13 @@ func (s *mockAnalyticsServer) GetTWAP(ctx context.Context, req *analyticsv1.TWAP
 func BenchmarkSerialization_Protobuf(b *testing.B) {
 	msg := &analyticsv1.PoolStatsResponse{PoolAddress: "0x8ad599c3A0ff1De082011EFDDc58f1908eb6e6D8", SwapCount: 15000}
 	b.Run("Marshal", func(b *testing.B) {
-		for i := 0; i < b.N; i++ { proto.Marshal(msg) }
+		for i := 0; i < b.N; i++ { _, _ = proto.Marshal(msg) }
 	})
 	data, _ := proto.Marshal(msg)
 	b.Run("Unmarshal", func(b *testing.B) {
 		for i := 0; i < b.N; i++ {
 			var out analyticsv1.PoolStatsResponse
-			proto.Unmarshal(data, &out)
+			_ = proto.Unmarshal(data, &out)
 		}
 	})
 }
@@ -73,13 +73,13 @@ func BenchmarkSerialization_Protobuf(b *testing.B) {
 func BenchmarkSerialization_JSON(b *testing.B) {
 	msg := PoolStatsResponseJSON{PoolAddress: "0x8ad599c3A0ff1De082011EFDDc58f1908eb6e6D8", SwapCount: 15000}
 	b.Run("Marshal", func(b *testing.B) {
-		for i := 0; i < b.N; i++ { json.Marshal(msg) }
+		for i := 0; i < b.N; i++ { _, _ = json.Marshal(msg) }
 	})
 	data, _ := json.Marshal(msg)
 	b.Run("Unmarshal", func(b *testing.B) {
 		for i := 0; i < b.N; i++ {
 			var out PoolStatsResponseJSON
-			json.Unmarshal(data, &out)
+			_ = json.Unmarshal(data, &out)
 		}
 	})
 }
@@ -88,25 +88,25 @@ func BenchmarkE2E_GRPC(b *testing.B) {
 	lis, _ := net.Listen("tcp", "127.0.0.1:0")
 	srv := grpc.NewServer()
 	analyticsv1.RegisterAnalyticsServiceServer(srv, &mockAnalyticsServer{})
-	go srv.Serve(lis)
+	go func() { _ = srv.Serve(lis) }()
 	defer srv.Stop()
 	conn, _ := grpc.NewClient(lis.Addr().String(), grpc.WithTransportCredentials(insecure.NewCredentials()))
 	defer conn.Close()
 	client := analyticsv1.NewAnalyticsServiceClient(conn)
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		client.GetTWAP(context.Background(), &analyticsv1.TWAPRequest{PoolAddress: "0x0"})
+		_, _ = client.GetTWAP(context.Background(), &analyticsv1.TWAPRequest{PoolAddress: "0x0"})
 	}
 }
 
 func BenchmarkE2E_JSON(b *testing.B) {
 	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		json.NewEncoder(w).Encode(TWAPResponseJSON{})
+		_ = json.NewEncoder(w).Encode(TWAPResponseJSON{})
 	}))
 	defer ts.Close()
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		http.Get(ts.URL)
+		_, _ = http.Get(ts.URL)
 	}
 }
 
@@ -114,7 +114,7 @@ func BenchmarkE2E_Parallel_GRPC(b *testing.B) {
 	lis, _ := net.Listen("tcp", "127.0.0.1:0")
 	srv := grpc.NewServer()
 	analyticsv1.RegisterAnalyticsServiceServer(srv, &mockAnalyticsServer{})
-	go srv.Serve(lis)
+	go func() { _ = srv.Serve(lis) }()
 	defer srv.Stop()
 	conn, _ := grpc.NewClient(lis.Addr().String(), grpc.WithTransportCredentials(insecure.NewCredentials()))
 	defer conn.Close()
@@ -122,20 +122,20 @@ func BenchmarkE2E_Parallel_GRPC(b *testing.B) {
 	b.ResetTimer()
 	b.RunParallel(func(pb *testing.PB) {
 		for pb.Next() {
-			client.GetTWAP(context.Background(), &analyticsv1.TWAPRequest{PoolAddress: "0x0"})
+			_, _ = client.GetTWAP(context.Background(), &analyticsv1.TWAPRequest{PoolAddress: "0x0"})
 		}
 	})
 }
 
 func BenchmarkE2E_Parallel_JSON(b *testing.B) {
 	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		json.NewEncoder(w).Encode(TWAPResponseJSON{})
+		_ = json.NewEncoder(w).Encode(TWAPResponseJSON{})
 	}))
 	defer ts.Close()
 	b.ResetTimer()
 	b.RunParallel(func(pb *testing.PB) {
 		for pb.Next() {
-			http.Get(ts.URL)
+			_, _ = http.Get(ts.URL)
 		}
 	})
 }

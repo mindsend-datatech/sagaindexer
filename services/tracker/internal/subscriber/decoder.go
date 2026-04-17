@@ -50,10 +50,10 @@ func (d *Decoder) getBlockTimestamp(blockNumber uint64) (uint64, error) {
 	if d.blockRepo != nil {
 		ts, err := d.blockRepo.GetTimestamp(blockNumber)
 		if err == nil && ts > 0 {
+			d.cacheMu.RUnlock() // Release RLock before acquiring Lock
 			d.cacheMu.Lock()
 			d.blockCache[blockNumber] = ts // Fill RAM cache
 			d.cacheMu.Unlock()
-			d.cacheMu.RUnlock()
 			return ts, nil
 		}
 	}

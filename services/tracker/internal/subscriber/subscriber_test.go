@@ -24,12 +24,13 @@ func setupTestSubscriber(t *testing.T) (*Subscriber, *MockEthClient, *repository
 
 	eventRepo := repository.NewEventRepository(db)
 	checkpointRepo := repository.NewCheckpointRepository(db)
+	blockRepo := repository.NewBlockRepository(db)
 	pools := []common.Address{
 		common.HexToAddress("0x8ad599c3A0ff1De082011EFDDc58f1908eb6e6D8"),
 	}
 
 	mockClient := new(MockEthClient)
-	sub := NewSubscriber(mockClient, eventRepo, checkpointRepo, pools)
+	sub := NewSubscriber(mockClient, eventRepo, checkpointRepo, blockRepo, pools)
 
 	return sub, mockClient, db
 }
@@ -37,8 +38,8 @@ func setupTestSubscriber(t *testing.T) (*Subscriber, *MockEthClient, *repository
 func TestSubscriber_ProcessLog_Swap(t *testing.T) {
 	sub, mockClient, _ := setupTestSubscriber(t)
 
-	mockBlock := types.NewBlockWithHeader(&types.Header{Time: 1234567890})
-	mockClient.On("BlockByNumber", mock.Anything, big.NewInt(18000000)).Return(mockBlock, nil)
+	mockHeader := &types.Header{Time: 1234567890, Number: big.NewInt(18000000)}
+	mockClient.On("HeaderByNumber", mock.Anything, big.NewInt(18000000)).Return(mockHeader, nil)
 
 	// Create valid swap log
 	data := make([]byte, 160)
@@ -73,8 +74,8 @@ func TestSubscriber_ProcessLog_Swap(t *testing.T) {
 func TestSubscriber_ProcessLog_Mint(t *testing.T) {
 	sub, mockClient, _ := setupTestSubscriber(t)
 
-	mockBlock := types.NewBlockWithHeader(&types.Header{Time: 1234567891})
-	mockClient.On("BlockByNumber", mock.Anything, big.NewInt(18000001)).Return(mockBlock, nil)
+	mockHeader := &types.Header{Time: 1234567891, Number: big.NewInt(18000001)}
+	mockClient.On("HeaderByNumber", mock.Anything, big.NewInt(18000001)).Return(mockHeader, nil)
 
 	// Create valid mint log
 	data := make([]byte, 128)
@@ -109,8 +110,8 @@ func TestSubscriber_ProcessLog_Mint(t *testing.T) {
 func TestSubscriber_ProcessLog_IgnoresDuplicates(t *testing.T) {
 	sub, mockClient, _ := setupTestSubscriber(t)
 
-	mockBlock := types.NewBlockWithHeader(&types.Header{Time: 1234567890})
-	mockClient.On("BlockByNumber", mock.Anything, big.NewInt(18000000)).Return(mockBlock, nil)
+	mockHeader := &types.Header{Time: 1234567890, Number: big.NewInt(18000000)}
+	mockClient.On("HeaderByNumber", mock.Anything, big.NewInt(18000000)).Return(mockHeader, nil)
 
 	data := make([]byte, 160)
 	copy(data[0:32], int256ToBytes(big.NewInt(-1000000)))
@@ -149,8 +150,8 @@ func TestSubscriber_ProcessLog_IgnoresDuplicates(t *testing.T) {
 func TestSubscriber_ProcessLog_Burn(t *testing.T) {
 	sub, mockClient, _ := setupTestSubscriber(t)
 
-	mockBlock := types.NewBlockWithHeader(&types.Header{Time: 1234567892})
-	mockClient.On("BlockByNumber", mock.Anything, big.NewInt(18000002)).Return(mockBlock, nil)
+	mockHeader := &types.Header{Time: 1234567892, Number: big.NewInt(18000002)}
+	mockClient.On("HeaderByNumber", mock.Anything, big.NewInt(18000002)).Return(mockHeader, nil)
 
 	// Create valid burn log
 	data := make([]byte, 96)

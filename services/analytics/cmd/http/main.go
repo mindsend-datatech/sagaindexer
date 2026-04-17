@@ -64,7 +64,7 @@ func main() {
 		signal.Notify(sigCh, syscall.SIGINT, syscall.SIGTERM)
 		<-sigCh
 		log.Println("Shutting down...")
-		app.Shutdown()
+		_ = app.Shutdown()
 	}()
 
 	log.Printf("Analytics HTTP server starting on port %s", httpPort)

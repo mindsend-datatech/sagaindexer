@@ -31,6 +31,16 @@ func Open(path string) (*DB, error) {
 		return nil, fmt.Errorf("enable foreign keys: %w", err)
 	}
 
+	// Set busy timeout to avoid "database is locked" errors
+	if _, err := db.Exec("PRAGMA busy_timeout=5000"); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("set busy timeout: %w", err)
+	}
+
+	// Limit to one connection to avoid "database is locked" errors during parallel writes.
+	// SQLite only supports one concurrent writer.
+	db.SetMaxOpenConns(1)
+
 	wrapped := &DB{DB: db}
 	if err := wrapped.migrate(); err != nil {
 		db.Close()

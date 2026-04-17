@@ -45,8 +45,21 @@ func (m *mockEthClientForBench) SubscribeFilterLogs(ctx context.Context, q ether
 
 func (m *mockEthClientForBench) Close() {}
 
+type mockBlockRepoForBench struct {
+	mock.Mock
+}
+
+func (m *mockBlockRepoForBench) GetTimestamp(number uint64) (uint64, error) {
+	return 123456789, nil
+}
+
+func (m *mockBlockRepoForBench) Insert(number, timestamp uint64) error {
+	return nil
+}
+
 func BenchmarkDecoder_CacheImpact(b *testing.B) {
 	client := new(mockEthClientForBench)
+	repo := new(mockBlockRepoForBench)
 	
 	// Pre-create a block to return
 	header := &ethtypes.Header{
@@ -57,7 +70,7 @@ func BenchmarkDecoder_CacheImpact(b *testing.B) {
 	
 	client.On("BlockByNumber", mock.Anything, mock.Anything).Return(block, nil)
 
-	decoder := NewDecoder(client)
+	decoder := NewDecoder(client, repo)
 
 	// Sample log
 	log := ethtypes.Log{
@@ -73,7 +86,7 @@ func BenchmarkDecoder_CacheImpact(b *testing.B) {
 
 	b.Run("Cache-Miss (Always new decoder)", func(b *testing.B) {
 		for i := 0; i < b.N; i++ {
-			d := NewDecoder(client)
+			d := NewDecoder(client, repo)
 			_, _ = d.DecodeSwap(log)
 		}
 	})

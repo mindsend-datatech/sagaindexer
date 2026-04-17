@@ -150,12 +150,12 @@ func (h *AuthHandler) RefreshToken(c *fiber.Ctx) error {
 	}
 
 	if session.IsExpired() {
-		h.sessionRepo.Delete(c.Context(), req.RefreshToken)
+		_ = h.sessionRepo.Delete(c.Context(), req.RefreshToken)
 		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "refresh token expired"})
 	}
 
 	// Delete old session
-	h.sessionRepo.Delete(c.Context(), req.RefreshToken)
+	_ = h.sessionRepo.Delete(c.Context(), req.RefreshToken)
 
 	// Create new tokens
 	accessToken, err := h.jwtService.GenerateToken(session.UserID)
@@ -227,7 +227,7 @@ func (h *AuthHandler) Logout(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "invalid request body"})
 	}
 
-	h.sessionRepo.Delete(c.Context(), req.RefreshToken)
+	_ = h.sessionRepo.Delete(c.Context(), req.RefreshToken)
 
 	return c.JSON(LogoutResponse{Success: true})
 }

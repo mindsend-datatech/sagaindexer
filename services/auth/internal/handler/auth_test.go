@@ -45,7 +45,7 @@ func TestRegister_Success(t *testing.T) {
 	assert.Equal(t, fiber.StatusCreated, resp.StatusCode)
 
 	var result map[string]interface{}
-	json.NewDecoder(resp.Body).Decode(&result)
+	_ = json.NewDecoder(resp.Body).Decode(&result)
 	assert.NotEmpty(t, result["user_id"])
 	assert.Equal(t, "User registered successfully", result["message"])
 }
@@ -82,7 +82,7 @@ func TestRegister_DuplicateEmail(t *testing.T) {
 	// First registration
 	req1 := httptest.NewRequest("POST", "/register", bytes.NewBufferString(body))
 	req1.Header.Set("Content-Type", "application/json")
-	app.Test(req1)
+	_, _ = app.Test(req1)
 
 	// Second registration with same email
 	req2 := httptest.NewRequest("POST", "/register", bytes.NewBufferString(body))
@@ -100,7 +100,7 @@ func TestLogin_Success(t *testing.T) {
 	regBody := `{"email": "test@example.com", "password": "password123"}`
 	regReq := httptest.NewRequest("POST", "/register", bytes.NewBufferString(regBody))
 	regReq.Header.Set("Content-Type", "application/json")
-	app.Test(regReq)
+	_, _ = app.Test(regReq)
 
 	// Login
 	loginBody := `{"email": "test@example.com", "password": "password123"}`
@@ -112,7 +112,7 @@ func TestLogin_Success(t *testing.T) {
 	assert.Equal(t, fiber.StatusOK, resp.StatusCode)
 
 	var result map[string]interface{}
-	json.NewDecoder(resp.Body).Decode(&result)
+	_ = json.NewDecoder(resp.Body).Decode(&result)
 	assert.NotEmpty(t, result["access_token"])
 	assert.NotEmpty(t, result["refresh_token"])
 	assert.NotEmpty(t, result["user_id"])
@@ -125,7 +125,7 @@ func TestLogin_WrongPassword(t *testing.T) {
 	regBody := `{"email": "test@example.com", "password": "password123"}`
 	regReq := httptest.NewRequest("POST", "/register", bytes.NewBufferString(regBody))
 	regReq.Header.Set("Content-Type", "application/json")
-	app.Test(regReq)
+	_, _ = app.Test(regReq)
 
 	// Login with wrong password
 	loginBody := `{"email": "test@example.com", "password": "wrongpassword"}`
@@ -156,7 +156,7 @@ func TestValidateToken_Valid(t *testing.T) {
 	regBody := `{"email": "test@example.com", "password": "password123"}`
 	regReq := httptest.NewRequest("POST", "/register", bytes.NewBufferString(regBody))
 	regReq.Header.Set("Content-Type", "application/json")
-	app.Test(regReq)
+	_, _ = app.Test(regReq)
 
 	loginBody := `{"email": "test@example.com", "password": "password123"}`
 	loginReq := httptest.NewRequest("POST", "/login", bytes.NewBufferString(loginBody))
@@ -164,7 +164,7 @@ func TestValidateToken_Valid(t *testing.T) {
 	loginResp, _ := app.Test(loginReq)
 
 	var loginResult map[string]interface{}
-	json.NewDecoder(loginResp.Body).Decode(&loginResult)
+	_ = json.NewDecoder(loginResp.Body).Decode(&loginResult)
 	accessToken := loginResult["access_token"].(string)
 
 	// Validate token
@@ -177,7 +177,7 @@ func TestValidateToken_Valid(t *testing.T) {
 	assert.Equal(t, fiber.StatusOK, resp.StatusCode)
 
 	var result map[string]interface{}
-	json.NewDecoder(resp.Body).Decode(&result)
+	_ = json.NewDecoder(resp.Body).Decode(&result)
 	assert.True(t, result["valid"].(bool))
 	assert.NotEmpty(t, result["user_id"])
 }
@@ -194,7 +194,7 @@ func TestValidateToken_Invalid(t *testing.T) {
 	assert.Equal(t, fiber.StatusOK, resp.StatusCode)
 
 	var result map[string]interface{}
-	json.NewDecoder(resp.Body).Decode(&result)
+	_ = json.NewDecoder(resp.Body).Decode(&result)
 	assert.False(t, result["valid"].(bool))
 	assert.NotEmpty(t, result["error"])
 }
@@ -206,7 +206,7 @@ func TestRefreshToken_Success(t *testing.T) {
 	regBody := `{"email": "test@example.com", "password": "password123"}`
 	regReq := httptest.NewRequest("POST", "/register", bytes.NewBufferString(regBody))
 	regReq.Header.Set("Content-Type", "application/json")
-	app.Test(regReq)
+	_, _ = app.Test(regReq)
 
 	loginBody := `{"email": "test@example.com", "password": "password123"}`
 	loginReq := httptest.NewRequest("POST", "/login", bytes.NewBufferString(loginBody))
@@ -214,7 +214,7 @@ func TestRefreshToken_Success(t *testing.T) {
 	loginResp, _ := app.Test(loginReq)
 
 	var loginResult map[string]interface{}
-	json.NewDecoder(loginResp.Body).Decode(&loginResult)
+	_ = json.NewDecoder(loginResp.Body).Decode(&loginResult)
 	refreshToken := loginResult["refresh_token"].(string)
 
 	// Refresh token
@@ -228,7 +228,7 @@ func TestRefreshToken_Success(t *testing.T) {
 
 	var result map[string]interface{}
 	body, _ := io.ReadAll(resp.Body)
-	json.Unmarshal(body, &result)
+	_ = json.Unmarshal(body, &result)
 	assert.NotEmpty(t, result["access_token"])
 	assert.NotEmpty(t, result["refresh_token"])
 }
@@ -252,7 +252,7 @@ func TestLogout_Success(t *testing.T) {
 	regBody := `{"email": "test@example.com", "password": "password123"}`
 	regReq := httptest.NewRequest("POST", "/register", bytes.NewBufferString(regBody))
 	regReq.Header.Set("Content-Type", "application/json")
-	app.Test(regReq)
+	_, _ = app.Test(regReq)
 
 	loginBody := `{"email": "test@example.com", "password": "password123"}`
 	loginReq := httptest.NewRequest("POST", "/login", bytes.NewBufferString(loginBody))
@@ -260,7 +260,7 @@ func TestLogout_Success(t *testing.T) {
 	loginResp, _ := app.Test(loginReq)
 
 	var loginResult map[string]interface{}
-	json.NewDecoder(loginResp.Body).Decode(&loginResult)
+	_ = json.NewDecoder(loginResp.Body).Decode(&loginResult)
 	refreshToken := loginResult["refresh_token"].(string)
 
 	// Logout

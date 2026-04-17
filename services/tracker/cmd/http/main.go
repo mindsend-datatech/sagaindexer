@@ -10,8 +10,8 @@ import (
 	trackerv1 "sagaindexer/gen/proto/tracker/v1"
 	"sagaindexer/shared/metrics"
 
-	"github.com/gofiber/adaptor/v2"
-	"github.com/gofiber/fiber/v2"
+	adaptor "github.com/gofiber/adaptor/v2"
+	fiber "github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/recover"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
@@ -64,7 +64,7 @@ func main() {
 		signal.Notify(sigCh, syscall.SIGINT, syscall.SIGTERM)
 		<-sigCh
 		log.Println("Shutting down...")
-		app.Shutdown()
+		_ = app.Shutdown()
 	}()
 
 	log.Printf("Tracker HTTP server starting on port %s", httpPort)

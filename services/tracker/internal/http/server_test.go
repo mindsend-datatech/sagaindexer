@@ -50,7 +50,7 @@ func TestServer_GetEvents_ValidPool(t *testing.T) {
 	assert.Equal(t, 200, resp.StatusCode)
 
 	var result trackerv1.GetEventsResponse
-	json.NewDecoder(resp.Body).Decode(&result)
+	_ = json.NewDecoder(resp.Body).Decode(&result)
 	assert.Empty(t, result.Events) // No events in empty DB
 }
 
@@ -64,7 +64,7 @@ func TestServer_GetCheckpoints(t *testing.T) {
 	assert.Equal(t, 200, resp.StatusCode)
 
 	var result trackerv1.GetCheckpointsResponse
-	json.NewDecoder(resp.Body).Decode(&result)
+	_ = json.NewDecoder(resp.Body).Decode(&result)
 	assert.Empty(t, result.Checkpoints)
 }
 

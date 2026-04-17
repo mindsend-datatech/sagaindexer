@@ -39,6 +39,14 @@ func (m *MockEthClient) BlockByNumber(ctx context.Context, number *big.Int) (*ty
 	return args.Get(0).(*types.Block), args.Error(1)
 }
 
+func (m *MockEthClient) HeaderByNumber(ctx context.Context, number *big.Int) (*types.Header, error) {
+	args := m.Called(ctx, number)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*types.Header), args.Error(1)
+}
+
 func (m *MockEthClient) Close() {
 	m.Called()
 }
@@ -55,12 +63,13 @@ func setupTestSubscriberWithMock(t *testing.T) (*Subscriber, *MockEthClient, *re
 
 	eventRepo := repository.NewEventRepository(db)
 	checkpointRepo := repository.NewCheckpointRepository(db)
+	blockRepo := repository.NewBlockRepository(db)
 	pools := []common.Address{
 		common.HexToAddress("0x8ad599c3A0ff1De082011EFDDc58f1908eb6e6D8"),
 	}
 
 	mockClient := new(MockEthClient)
-	sub := NewSubscriber(mockClient, eventRepo, checkpointRepo, pools)
+	sub := NewSubscriber(mockClient, eventRepo, checkpointRepo, blockRepo, pools)
 
 	return sub, mockClient, db
 }
@@ -121,9 +130,9 @@ func TestSubscriber_Backfill_WithLogs(t *testing.T) {
 
 	mockClient.On("FilterLogs", ctx, mock.Anything).Return(logs, nil)
 
-	// Mock BlockByNumber for the decoder
-	mockBlock := types.NewBlockWithHeader(&types.Header{Time: 12345678})
-	mockClient.On("BlockByNumber", ctx, big.NewInt(18000005)).Return(mockBlock, nil)
+	// Mock HeaderByNumber for the decoder
+	mockHeader := &types.Header{Time: 12345678, Number: big.NewInt(18000005)}
+	mockClient.On("HeaderByNumber", mock.Anything, big.NewInt(18000005)).Return(mockHeader, nil)
 
 	err := sub.Backfill(ctx, 18000000, 18000010)
 	require.NoError(t, err)

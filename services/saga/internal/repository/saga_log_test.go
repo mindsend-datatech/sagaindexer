@@ -86,7 +86,7 @@ func TestSagaLogRepository_ListPending(t *testing.T) {
 	repo := NewMemorySagaLogRepository()
 
 	// Add completed saga
-	repo.Save(&SagaLog{
+	_ = repo.Save(&SagaLog{
 		SagaID:    "saga-1",
 		SagaName:  "test",
 		State:     "completed",
@@ -94,7 +94,7 @@ func TestSagaLogRepository_ListPending(t *testing.T) {
 	})
 
 	// Add pending saga
-	repo.Save(&SagaLog{
+	_ = repo.Save(&SagaLog{
 		SagaID:    "saga-2",
 		SagaName:  "test",
 		State:     "running",
@@ -102,7 +102,7 @@ func TestSagaLogRepository_ListPending(t *testing.T) {
 	})
 
 	// Add failed saga
-	repo.Save(&SagaLog{
+	_ = repo.Save(&SagaLog{
 		SagaID:    "saga-3",
 		SagaName:  "test",
 		State:     "failed",

@@ -20,6 +20,7 @@ import (
 	"sagaindexer/shared/metrics"
 
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
 )
 
 func main() {
@@ -45,14 +46,14 @@ func main() {
 	if err != nil {
 		log.Fatalf("Failed to connect to tracker: %v", err)
 	}
-	defer trackerConn.Close()
+	defer func() { _ = trackerConn.Close() }()
 	trackerClient := trackerv1.NewTrackerServiceClient(trackerConn)
 
 	analyticsConn, err := dialService(cfg.AnalyticsGRPCURL, cfg)
 	if err != nil {
 		log.Fatalf("Failed to connect to analytics: %v", err)
 	}
-	defer analyticsConn.Close()
+	defer func() { _ = analyticsConn.Close() }()
 	analyticsClient := analyticsv1.NewAnalyticsServiceClient(analyticsConn)
 
 	// Initialize components
@@ -68,8 +69,12 @@ func main() {
 	go func() {
 		mux := http.NewServeMux()
 		mux.Handle("/metrics", metrics.Handler())
-		log.Println("Saga metrics server starting on port 8086")
-		if err := http.ListenAndServe(":8086", mux); err != nil {
+		port := os.Getenv("METRICS_PORT")
+		if port == "" {
+			port = "8086"
+		}
+		log.Printf("Saga metrics server starting on port %s", port)
+		if err := http.ListenAndServe(":"+port, mux); err != nil {
 			log.Printf("Error starting saga metrics server: %v", err)
 		}
 	}()
@@ -87,7 +92,7 @@ func main() {
 		State:     "pending",
 		StartedAt: time.Now(),
 	}
-	sagaRepo.Save(sagaLog)
+	_ = sagaRepo.Save(sagaLog)
 
 	// Execute the saga
 	go func() {
@@ -116,11 +121,11 @@ func dialService(url string, cfg *config.Config) (*grpc.ClientConn, error) {
 		opts = append(opts, grpc.WithTransportCredentials(creds))
 		log.Printf("mTLS enabled for connection to %s", url)
 	} else {
-		opts = append(opts, grpc.WithInsecure())
+		opts = append(opts, grpc.WithTransportCredentials(insecure.NewCredentials()))
 		log.Printf("WARNING: insecure connection to %s", url)
 	}
 
-	return grpc.Dial(url, opts...)
+	return grpc.NewClient(url, opts...)
 }
 
 func createBlockProcessingSaga(

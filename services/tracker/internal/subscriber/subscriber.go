@@ -101,7 +101,9 @@ func (s *Subscriber) Start(ctx context.Context, configuredStart uint64) error {
 						BlockNumber: endBlock,
 						UpdatedAt:   time.Now(),
 					}
-					s.checkpointRepo.Save(cp)
+					if err := s.checkpointRepo.Save(cp); err != nil {
+						fmt.Printf("Warning: failed to save checkpoint for %s: %v\n", pool.Hex(), err)
+					}
 					metrics.SetBlockIndexed(pool.Hex(), endBlock)
 				}
 				metrics.SetBlockIndexed("overall", endBlock)

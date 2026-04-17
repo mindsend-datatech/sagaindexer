@@ -57,7 +57,7 @@ func TestHealthHandler(t *testing.T) {
 	assert.Equal(t, 200, resp.StatusCode)
 
 	var result map[string]string
-	json.NewDecoder(resp.Body).Decode(&result)
+	_ = json.NewDecoder(resp.Body).Decode(&result)
 	assert.Equal(t, "healthy", result["status"])
 }
 
