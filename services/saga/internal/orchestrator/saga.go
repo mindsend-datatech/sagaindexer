@@ -168,6 +168,7 @@ func (s *Saga) executeStep(ctx context.Context, step Step) error {
 
 		err := step.Execute(ctx)
 		duration := time.Since(start)
+		metrics.RecordSagaStepDuration(s.name, step.Name, "execute", err == nil, duration)
 
 		if err == nil {
 			s.addLogEntry(step.Name, ActionExecute, true, "", duration)
@@ -200,6 +201,7 @@ func (s *Saga) compensate(ctx context.Context, completedSteps []int) {
 		start := time.Now()
 		err := step.Compensate(ctx)
 		duration := time.Since(start)
+		metrics.RecordSagaStepDuration(s.name, step.Name, "compensate", err == nil, duration)
 
 		if err != nil {
 			s.addLogEntry(step.Name, ActionCompensate, false, err.Error(), duration)

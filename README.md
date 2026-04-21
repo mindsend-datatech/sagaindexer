@@ -79,7 +79,7 @@ Single entry point for all external requests.
 
 | Layer | Technology |
 |-------|------------|
-| Language | Go 1.21+ |
+| Language | Go 1.23+ |
 | API Gateway | KrakenD 2.5 |
 | Internal Communication | gRPC + Protocol Buffers |
 | External API | REST (via gateway) |
@@ -92,7 +92,7 @@ Single entry point for all external requests.
 ## Quick Start
 
 ### Prerequisites
-- Go 1.21+
+- Go 1.23+
 - Docker & Docker Compose
 - OpenSSL (for certificate generation)
 
@@ -320,8 +320,19 @@ make docker-up
 | `grpc_requests_total` | Total gRPC requests |
 | `tracker_events_processed_total` | Blockchain events processed |
 | `tracker_blocks_indexed` | Latest block indexed per pool |
+| `tracker_network_tip` | Current Ethereum block tip (for Sync Lag) |
 | `circuit_breaker_state` | Circuit breaker state (0=closed, 1=open, 2=half-open) |
 | `saga_executions_total` | Saga executions by status |
+| `saga_step_duration_seconds` | Saga step latency histogram |
+| `database_connections` | Database connection pool status (active/idle) |
+| `go_goroutines` / `go_memstats_*` | Deep Go runtime metrics |
+
+### Included Dashboards (Grafana)
+The provisioning automatically loads 4 specialized dashboards:
+1. **SagaIndexer Dashboard**: The main entry point covering Sync Lag, gRPC/HTTP rates, and overall events.
+2. **Deep System Health**: Operational metrics focusing on Goroutine leaks, Heap allocation, and Database connection pools.
+3. **Saga Lifecycle**: High-resolution latency and error rate tracking for each step in distributed transactions.
+4. **Uniswap V3 Pool Analytics**: DeFi-specific metrics like Impermanent Loss, Realized Volatility, and Capital Efficiency.
 
 ### Metrics Endpoints
 Each service exposes `/metrics` for Prometheus scraping:

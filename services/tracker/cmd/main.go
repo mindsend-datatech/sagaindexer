@@ -104,6 +104,24 @@ func runWithDeps(ctx context.Context, cancel context.CancelFunc, cfg *config.Con
 	// Start background synchronization
 	go func() {
 		log.Printf("Starting background synchronization from block %d", startBlock)
+		
+		// Periodically update network tip metric
+		go func() {
+			ticker := time.NewTicker(15 * time.Second)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					tip, err := client.BlockNumber(ctx)
+					if err == nil {
+						metrics.SetNetworkTip(tip)
+					}
+				}
+			}
+		}()
+
 		if err := sub.Start(ctx, startBlock); err != nil {
 			log.Printf("Fatal error in synchronization loop: %v", err)
 			cancel() // Signal shutdown if sync fails

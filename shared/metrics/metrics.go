@@ -144,6 +144,26 @@ var (
 	)
 )
 
+var (
+	// NetworkTip tracks the latest block number on the blockchain network.
+	NetworkTip = prometheus.NewGauge(
+		prometheus.GaugeOpts{
+			Name: "tracker_network_tip",
+			Help: "Latest block number on the blockchain network",
+		},
+	)
+
+	// SagaStepDuration tracks the duration of individual saga steps.
+	SagaStepDuration = prometheus.NewHistogramVec(
+		prometheus.HistogramOpts{
+			Name:    "saga_step_duration_seconds",
+			Help:    "Duration of individual saga steps in seconds",
+			Buckets: prometheus.DefBuckets,
+		},
+		[]string{"saga_name", "step_name", "action", "success"},
+	)
+)
+
 func init() {
 	prometheus.MustRegister(
 		RequestDuration,
@@ -161,6 +181,8 @@ func init() {
 		PoolArbitrageIntensity,
 		PoolCapitalEfficiency,
 		PoolVolume24h,
+		NetworkTip,
+		SagaStepDuration,
 	)
 }
 
@@ -191,6 +213,11 @@ func SetBlockIndexed(pool string, block uint64) {
 	BlocksIndexed.WithLabelValues(pool).Set(float64(block))
 }
 
+// SetNetworkTip sets the latest block number on the blockchain network.
+func SetNetworkTip(block uint64) {
+	NetworkTip.Set(float64(block))
+}
+
 // SetCircuitBreakerState sets the circuit breaker state.
 func SetCircuitBreakerState(name string, state int) {
 	CircuitBreakerState.WithLabelValues(name).Set(float64(state))
@@ -199,6 +226,15 @@ func SetCircuitBreakerState(name string, state int) {
 // RecordSagaExecution records a saga execution.
 func RecordSagaExecution(sagaName, status string) {
 	SagaExecutions.WithLabelValues(sagaName, status).Inc()
+}
+
+// RecordSagaStepDuration records the duration of a saga step.
+func RecordSagaStepDuration(sagaName, stepName, action string, success bool, duration time.Duration) {
+	status := "true"
+	if !success {
+		status = "false"
+	}
+	SagaStepDuration.WithLabelValues(sagaName, stepName, action, status).Observe(duration.Seconds())
 }
 
 // UnaryServerInterceptor returns a new unary server interceptor that records metrics.
